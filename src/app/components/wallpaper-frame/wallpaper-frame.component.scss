@@ -1,0 +1,20 @@
+.primary-img,
+.swap-img {
+  background-size: cover;
+  display: block;
+  position: absolute;
+  width: 100%;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.primary-image {
+  z-index: 0;
+}
+
+.swap-img {
+  z-index: 1;
+}

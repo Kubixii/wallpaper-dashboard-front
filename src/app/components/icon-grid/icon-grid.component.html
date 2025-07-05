@@ -1,0 +1,11 @@
+<div
+  *ngFor="let icon of iconGrid"
+  class="icon-wrapper"
+  [ngClass]="{ 'edit-mode': (desktopMode$ | async) === 'edit' }"
+  (click)="icon.id ? onClick(icon.id) : null"
+>
+  <div *ngIf="icon.id || (desktopMode$ | async) === 'edit'" class="icon">
+    <img [src]="icon.icon" />
+    <p>{{ icon.title }}</p>
+  </div>
+</div>
