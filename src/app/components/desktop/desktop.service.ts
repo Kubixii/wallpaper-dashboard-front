@@ -10,11 +10,13 @@ import { HttpClient } from '@angular/common/http';
 export class DesktopService {
   private http = inject(HttpClient);
 
-  getDesktop(): Observable<Desktop[]> {
+  getDesktops(): Observable<Desktop> {
     return this.http
-      .get<{ code: number; message: string; data: { instances: Desktop[] } }>(
-        'http://localhost:3000/desktop-instances'
-      )
-      .pipe(map((data) => data.data.instances));
+      .get<{
+        code: number;
+        message: string;
+        data: Desktop;
+      }>('http://localhost:3000/desktop-instances')
+      .pipe(map((data) => data.data));
   }
 }

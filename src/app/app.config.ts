@@ -1,5 +1,11 @@
 import { ApplicationConfig, importProvidersFrom } from '@angular/core';
-import { AsyncPipe, NgClass, NgFor, NgIf, NgStyle } from '@angular/common';
+import {
+  AsyncPipe,
+  JsonPipe,
+  NgClass,
+  NgStyle,
+  SlicePipe,
+} from '@angular/common';
 import { RouterModule, provideRouter } from '@angular/router';
 
 import { DesktopComponent } from './components/desktop/desktop.component';
@@ -16,15 +22,9 @@ export const appConfig: ApplicationConfig = {
 export const commonAngularComponents = [
   AsyncPipe,
   NgStyle,
-  RouterModule,
-  NgFor,
-  NgIf,
   NgClass,
+  JsonPipe,
+  SlicePipe,
 ];
 
-export const appComponents = [
-  ...commonAngularComponents,
-  WallpaperFrameComponent,
-  IconGridComponent,
-  DesktopComponent,
-];
+export const appComponents = [...commonAngularComponents];

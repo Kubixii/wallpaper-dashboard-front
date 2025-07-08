@@ -1,0 +1,13 @@
+<div class="icons">
+  @for (item of items; track item.id) {
+    <div cdkDropList>
+      <wd-grid-cell
+        cdkDrag
+        [cdkDragFreeDragPosition]="(snapToGrid$ | async) ?? { x: 0, y: 0 }"
+        (cdkDragReleased)="checkBoundariesAndPlaceItem($event, item)"
+        [icon]="item"
+        [index]="$index"
+      />
+    </div>
+  }
+</div>

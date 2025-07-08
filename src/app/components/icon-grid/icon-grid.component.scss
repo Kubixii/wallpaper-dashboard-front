@@ -1,5 +1,5 @@
 :host {
-  z-index: 10;
+  z-index: 2;
   display: grid;
   grid-template-rows: repeat(auto-fill, 40px);
   grid-template-columns: repeat(auto-fill, 40px);
@@ -8,16 +8,12 @@
   height: calc(100vh - 80px);
   padding: 16px;
   margin-bottom: 48px;
+  color: white;
 }
 
-.edit-mode {
-  box-shadow: 0 0 1px 1px #ff0d0d;
-
-  &:has(.icon) {
-    background-color: rgba(28, 28, 28, 0.8);
-    box-shadow: 0 0 1px 1px rgba(62, 62, 62, 0.9);
-    cursor: pointer;
-  }
+.edit-mode:has(.icon) {
+  background-color: rgba(47, 47, 47, 0.115);
+  box-shadow: 0 0 1px 1px rgba(62, 62, 62, 0.9);
 }
 
 .icon-wrapper {
@@ -28,7 +24,6 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  color: white;
 
   &:has(.icon):hover {
     background-color: rgba(47, 47, 47, 0.8);
@@ -45,5 +40,18 @@
       width: 100%;
       display: block;
     }
+  }
+}
+.drag-preview {
+  z-index: 10;
+  position: absolute;
+}
+
+::ng-deep {
+  .cdk-drag-preview {
+    z-index: 10;
+    background-color: #e1e1e15e;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 0 1px 1px #8b8b8b;
   }
 }

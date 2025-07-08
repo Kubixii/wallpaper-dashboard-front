@@ -1,0 +1,12 @@
+@let desktopMode = desktopMode$ | async;
+<div #gridField class="bounding-box">
+  @if (icon().id || desktopMode === "edit") {
+    @if (icon().data.title) {
+      <div>
+        <img [src]="icon().data.icon" />
+        <p>{{ icon().data.title }}</p>
+      </div>
+    }
+  }
+</div>
+{{ index() | getBoundRect: gridField : (initialLoading$ | async) ?? false }}

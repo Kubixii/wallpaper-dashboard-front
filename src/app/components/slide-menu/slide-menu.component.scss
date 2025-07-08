@@ -1,0 +1,48 @@
+:host {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 300px;
+  left: -(calc(300px - 8px));
+  background-color: transparent;
+  padding: 8px 0;
+
+  transition:
+    left ease-in 0.1s,
+    background-color linear 0.1s,
+    box-shadow linear 0.15s;
+  overflow: hidden;
+
+  &:hover {
+    box-shadow: -1px 0 1px 1px inset #b7b7b7;
+    z-index: 3;
+    left: 0;
+    background-color: #efefef83;
+    backdrop-filter: blur(4px);
+  }
+}
+
+.tool-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+
+  button {
+    border: solid #2f2f2f 1px;
+    padding: 8px 16px;
+    width: 60%;
+    border-radius: 8px;
+    cursor: pointer;
+
+    :hover {
+      background-color: #6b6b6b;
+    }
+
+    :active {
+      background-color: #4f4f4f;
+    }
+  }
+}

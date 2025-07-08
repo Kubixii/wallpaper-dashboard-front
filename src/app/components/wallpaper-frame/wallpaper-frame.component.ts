@@ -27,7 +27,7 @@ import { fade } from '../../common/animations/swap-image';
 const WALLPAPER_SWAP_TIMEOUT = 10_000;
 
 @Component({
-  selector: 'app-wallpaper-frame',
+  selector: 'wd-wallpaper-frame',
   standalone: true,
   imports: commonAngularComponents,
   templateUrl: './wallpaper-frame.component.html',
@@ -58,7 +58,7 @@ export class WallpaperFrameComponent implements OnInit, OnDestroy {
       .pipe(
         startWith(null),
         switchMap(() => this.wallpaperFrameService.getNextWallpaper()),
-        tap(() => (this.animationRunning = 'visible'))
+        tap(() => (this.animationRunning = 'visible')),
       )
       .subscribe((wallpaper) => {
         this.currentWallpaper$

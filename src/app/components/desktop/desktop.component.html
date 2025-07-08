@@ -1,1 +1,16 @@
-<app-icon-grid *ngFor="let desktop of desktops$ | async" [iconGrid]="desktop" />
+@let desktopMode = desktopMode$ | async;
+<div
+  class="drag-wrapper"
+  [ngClass]="{ 'edit-mode': desktopMode === desktopModeEnum.EDIT }"
+>
+  @for (desktop of instancesHelperArr; track $index) {
+    @let index = $index * iconsPerInstance;
+    <wd-icon-grid
+      [iconGrid]="
+        desktops.desktopIcons | slice: index : index + iconsPerInstance
+      "
+      [desktopIndex]="$index"
+      [iconsPerInstance]="iconsPerInstance"
+    />
+  }
+</div>

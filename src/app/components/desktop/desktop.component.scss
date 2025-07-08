@@ -1,5 +1,18 @@
-:host {
+.drag-wrapper {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
+}
+
+.edit-mode {
+  box-shadow: 0 0 1px 8px inset #b43c00;
+  background-color: #bcbcbc96;
+  backdrop-filter: blur(5px);
+  z-index: 2;
+  position: absolute;
+  width: 100%;
+  transition:
+    box-shadow linear 0.15s,
+    background-color ease-out 0.1s,
+    backdrop-filter ease-out 0.1s;
 }

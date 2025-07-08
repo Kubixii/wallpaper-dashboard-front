@@ -1,11 +1,19 @@
-<div
-  *ngFor="let icon of iconGrid"
-  class="icon-wrapper"
-  [ngClass]="{ 'edit-mode': (desktopMode$ | async) === 'edit' }"
-  (click)="icon.id ? onClick(icon.id) : null"
->
-  <div *ngIf="icon.id || (desktopMode$ | async) === 'edit'" class="icon">
-    <img [src]="icon.icon" />
-    <p>{{ icon.title }}</p>
+@let desktopMode = desktopMode$ | async;
+@for (icon of iconGrid; track icon.id) {
+  <div cdkDropList>
+    <wd-grid-cell
+      cdkDrag
+      wdDoubleClick
+      class="icon icon-wrapper"
+      [ngClass]="{ 'edit-mode': desktopMode === desktopModeEnum.EDIT }"
+      [cdkDragDisabled]="desktopMode === 'default' || icon.data.title === ''"
+      [cdkDragFreeDragPosition]="(snapToGrid$ | async) ?? { x: 0, y: 0 }"
+      [icon]="icon"
+      [index]="$index + desktopIndex * iconsPerInstance"
+      (cdkDragReleased)="checkBoundariesAndPlaceItem($event, icon)"
+      (onDoubleClick)="
+        icon.id && desktopMode === 'default' ? onClick(icon.id) : null
+      "
+    />
   </div>
-</div>
+}

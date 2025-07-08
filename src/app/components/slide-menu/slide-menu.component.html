@@ -1,0 +1,10 @@
+<div class="tool-buttons">
+  <button (click)="triggerEditMode()">Edytuj</button>
+  @let desktopMode = desktopMode$ | async;
+  @if (desktopMode === "edit") {
+    <button (click)="saveLayout()">Zapisz</button>
+    <button (click)="cancelChanges()">Anuluj</button>
+
+    <wd-available-items />
+  }
+</div>
