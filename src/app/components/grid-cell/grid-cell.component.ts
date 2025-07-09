@@ -1,29 +1,27 @@
-import { AfterViewInit, Component, inject, input } from '@angular/core';
+import { BehaviorSubject, tap } from 'rxjs';
+import { Component, inject, input } from '@angular/core';
+import { DesktopMode, GridCell } from '../../common/interfaces/desktop.schema';
 
-import { BehaviorSubject } from 'rxjs';
 import { DesktopConfigService } from '../desktop/desktop-config.service';
-import { GetBoundRectPipe } from '../../common/pipes/get-bound-rect.pipe';
-import { GridCell } from '../../common/interfaces/desktop.schema';
+import { IconGridConfigService } from '../icon-grid/icon-grid-config.service';
 import { appComponents } from '../../app.config';
 
 @Component({
   selector: 'wd-grid-cell',
-  imports: [...appComponents, GetBoundRectPipe],
+  imports: [...appComponents],
   templateUrl: './grid-cell.component.html',
   styleUrl: './grid-cell.component.scss',
 })
-export class GridCellComponent implements AfterViewInit {
+export class GridCellComponent {
+  private iconGridConfig = inject(IconGridConfigService);
+
   icon = input.required<GridCell>();
 
   index = input.required<number>();
 
-  protected initialLoading$ = new BehaviorSubject<boolean>(true);
+  desktopMode = input<DesktopMode>();
 
-  protected desktopConfigService = inject(DesktopConfigService);
+  protected isDragging$ = this.iconGridConfig.isDragging$;
 
-  protected desktopMode$ = this.desktopConfigService.desktopMode$;
-
-  ngAfterViewInit(): void {
-    this.initialLoading$.next(false);
-  }
+  protected readonly DesktopMode = DesktopMode;
 }

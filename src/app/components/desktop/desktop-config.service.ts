@@ -1,9 +1,9 @@
+import { BehaviorSubject, ReplaySubject, startWith, tap } from 'rxjs';
 import {
   Desktop,
   DesktopMode,
   GridCell,
 } from '../../common/interfaces/desktop.schema';
-import { ReplaySubject, startWith } from 'rxjs';
 
 import { Injectable } from '@angular/core';
 
@@ -11,13 +11,13 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class DesktopConfigService {
-  private desktopMode = new ReplaySubject<DesktopMode>(1);
+  private desktopMode = new BehaviorSubject<DesktopMode>(DesktopMode.DEFAULT);
 
   iconGrid = new ReplaySubject<GridCell[]>(1);
 
   requestDesktop = new ReplaySubject<void>(1);
 
-  desktopMode$ = this.desktopMode.pipe(startWith(DesktopMode.DEFAULT));
+  desktopMode$ = this.desktopMode.asObservable();
 
   desktopModeEnum = DesktopMode;
 

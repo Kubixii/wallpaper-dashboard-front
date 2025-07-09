@@ -34,6 +34,8 @@ export class SlideMenuComponent {
 
   private slideMenuConfigService = inject(SlideMenuConfigService);
 
+  protected readonly DesktopMode = DesktopMode;
+
   protected desktopMode$ = this.desktopConfigService.desktopMode$;
 
   triggerEditMode(): void {
@@ -42,7 +44,10 @@ export class SlideMenuComponent {
 
   saveLayout(): void {
     this.desktopConfigService.iconGrid
-      .pipe(switchMap((grid) => this.slideMenuService.saveDesktopLayout(grid)))
+      .pipe(
+        take(1),
+        switchMap((grid) => this.slideMenuService.saveDesktopLayout(grid)),
+      )
       .subscribe(() => {
         this.desktopConfigService.changeDesktopMode(DesktopMode.DEFAULT);
       });

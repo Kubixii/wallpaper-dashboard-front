@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, of, tap } from 'rxjs';
+import { Observable, map, of } from 'rxjs';
 
 import { Desktop } from '../../common/interfaces/desktop.schema';
 import { HttpClient } from '@angular/common/http';

@@ -1,4 +1,4 @@
-import { BehaviorSubject, ReplaySubject } from 'rxjs';
+import { BehaviorSubject, ReplaySubject, take } from 'rxjs';
 import {
   Desktop,
   GridCell,
@@ -15,6 +15,8 @@ import { DesktopConfigService } from '../desktop/desktop-config.service';
 export class IconGridConfigService {
   private desktopConfigService = inject(DesktopConfigService);
 
+  isDragging$ = new BehaviorSubject<boolean>(false);
+
   placeOnDesktop(
     iconGrid: GridCell[],
     snapToGrid: ReplaySubject<void>,
@@ -28,10 +30,10 @@ export class IconGridConfigService {
     snapToGrid.next();
     const foundIndex = iconGrid.findIndex(
       (icon: GridCell) =>
-        (data.event as MouseEvent).clientX > icon?.topLeft?.x - 8 &&
-        (data.event as MouseEvent).clientX < icon?.bottomRight?.x + 8 &&
-        (data.event as MouseEvent).clientY > icon?.topLeft?.y - 8 &&
-        (data.event as MouseEvent).clientY < icon?.bottomRight?.y + 8,
+        (data.event as MouseEvent).clientX > icon?.topLeft?.x - 16 &&
+        (data.event as MouseEvent).clientX < icon?.bottomRight?.x + 16 &&
+        (data.event as MouseEvent).clientY > icon?.topLeft?.y - 16 &&
+        (data.event as MouseEvent).clientY < icon?.bottomRight?.y + 16,
     );
 
     switch (type) {
@@ -78,5 +80,25 @@ export class IconGridConfigService {
       }
     }
     this.desktopConfigService.iconGrid.next(iconGrid);
+  }
+
+  getBoundingRect(
+    index: number,
+    element: HTMLDivElement,
+    shouldBound: boolean,
+  ): void {
+    if (shouldBound)
+      this.desktopConfigService.iconGrid
+        .pipe(take(1))
+        .subscribe((icon: GridCell[]) => {
+          const rect = element.getBoundingClientRect();
+          const temp = icon;
+
+          icon[index].topLeft = { x: rect.left, y: rect.top };
+          icon[index].bottomRight = { x: rect.right, y: rect.bottom };
+          icon[index].index = index;
+
+          this.desktopConfigService.iconGrid.next(icon);
+        });
   }
 }

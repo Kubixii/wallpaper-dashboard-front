@@ -6,13 +6,20 @@
       wdDoubleClick
       class="icon icon-wrapper"
       [ngClass]="{ 'edit-mode': desktopMode === desktopModeEnum.EDIT }"
-      [cdkDragDisabled]="desktopMode === 'default' || icon.data.title === ''"
+      [cdkDragDisabled]="
+        desktopMode === desktopModeEnum.DEFAULT || icon.data.title === ''
+      "
       [cdkDragFreeDragPosition]="(snapToGrid$ | async) ?? { x: 0, y: 0 }"
       [icon]="icon"
       [index]="$index + desktopIndex * iconsPerInstance"
+      [desktopMode]="desktopMode ?? desktopModeEnum.DEFAULT"
       (cdkDragReleased)="checkBoundariesAndPlaceItem($event, icon)"
+      (cdkDragStarted)="isDragging.next(true)"
+      (cdkDragDropped)="isDragging.next(false)"
       (onDoubleClick)="
-        icon.id && desktopMode === 'default' ? onClick(icon.id) : null
+        icon.id && desktopMode === desktopModeEnum.DEFAULT
+          ? onClick(icon.id)
+          : null
       "
     />
   </div>

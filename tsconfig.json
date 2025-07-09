@@ -22,9 +22,7 @@
     "checkJs": true,
     "lib": ["ES2022", "dom"],
     "types": ["node"],
-    "pretty": true,
-    "suppressImplicitAnyIndexErrors": true,
-    "suppressExcessPropertyErrors": true
+    "pretty": true
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

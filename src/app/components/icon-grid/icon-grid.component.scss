@@ -8,7 +8,6 @@
   height: calc(100vh - 80px);
   padding: 16px;
   margin-bottom: 48px;
-  color: white;
 }
 
 .edit-mode:has(.icon) {
@@ -20,7 +19,6 @@
   width: 40px;
   height: 40px;
   border-radius: 5px;
-
   display: flex;
   justify-content: center;
   align-items: center;
@@ -49,6 +47,7 @@
 
 ::ng-deep {
   .cdk-drag-preview {
+    overflow: hidden;
     z-index: 10;
     background-color: #e1e1e15e;
     backdrop-filter: blur(4px);

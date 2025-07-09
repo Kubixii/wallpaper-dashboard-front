@@ -1,6 +1,13 @@
-@let desktopMode = desktopMode$ | async;
-<div #gridField class="bounding-box">
-  @if (icon().id || desktopMode === "edit") {
+@let isDragging = isDragging$ | async;
+<div
+  [ngClass]="{ 'highlight-on-drag': isDragging }"
+  class="hover-threshold"
+></div>
+<div
+  class="bounding-box"
+  [ngClass]="{ 'bounding-box--see-through': isDragging }"
+>
+  @if (icon().id || desktopMode() === DesktopMode.EDIT) {
     @if (icon().data.title) {
       <div>
         <img [src]="icon().data.icon" />
@@ -9,4 +16,3 @@
     }
   }
 </div>
-{{ index() | getBoundRect: gridField : (initialLoading$ | async) ?? false }}

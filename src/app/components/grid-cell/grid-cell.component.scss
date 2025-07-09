@@ -1,8 +1,29 @@
+.hover-threshold {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+}
+
 .bounding-box {
+  overflow: hidden;
   display: flex;
   justify-content: center;
   align-items: center;
   width: 100%;
   height: 100%;
   position: relative;
+  color: white;
+  background-color: transparent;
+
+  &--see-through {
+    pointer-events: none;
+  }
 }
+
+.highlight-on-drag:hover + .bounding-box {
+  background-color: #444444d0;
+  border-radius: 8px;
+}
+
+// PRZENIESC STYLE IKONKI TUTAJ OGOLNIE I DODAC TEXT SHADOW DLA CZYTELNOSCI

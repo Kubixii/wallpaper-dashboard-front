@@ -22,7 +22,6 @@ import {
 
 import { DesktopConfigService } from '../desktop/desktop-config.service';
 import { DoubleClickDirective } from '../../common/directives/double-click.directive';
-import { GetBoundRectPipe } from '../../common/pipes/get-bound-rect.pipe';
 import { GridCellComponent } from '../grid-cell/grid-cell.component';
 import { IconGridConfigService } from './icon-grid-config.service';
 import { SlideMenuConfigService } from '../slide-menu/slide-menu-config.service';
@@ -34,7 +33,6 @@ import { appComponents } from '../../app.config';
   imports: [
     ...appComponents,
     CdkDrag,
-    GetBoundRectPipe,
     CdkDragPreview,
     CdkDropList,
     GridCellComponent,
@@ -43,7 +41,7 @@ import { appComponents } from '../../app.config';
   templateUrl: './icon-grid.component.html',
   styleUrl: './icon-grid.component.scss',
 })
-export class IconGridComponent {
+export class IconGridComponent implements AfterViewInit {
   @Input()
   iconGrid: GridCell[];
 
@@ -59,7 +57,9 @@ export class IconGridComponent {
 
   private slideMenuConfigService = inject(SlideMenuConfigService);
 
-  desktopConfigService = inject(DesktopConfigService);
+  private desktopConfigService = inject(DesktopConfigService);
+
+  protected isDragging = this.iconGridConfigService.isDragging$;
 
   protected desktopMode$ = this.desktopConfigService.desktopMode$;
 
@@ -69,6 +69,20 @@ export class IconGridComponent {
     startWith(null),
     map(() => ({ x: 0, y: 0 }) as Point),
   );
+
+  protected initialLoading$ = new BehaviorSubject<boolean>(true);
+
+  ngAfterViewInit(): void {
+    this.initialLoading$.pipe(take(1)).subscribe((shouldBound) => {
+      (
+        Array.from(
+          document.getElementsByClassName('bounding-box'),
+        ) as HTMLDivElement[]
+      ).map((cell: HTMLDivElement, index) => {
+        this.iconGridConfigService.getBoundingRect(index, cell, shouldBound);
+      });
+    });
+  }
 
   onClick(id: string): void {
     console.log(id);
