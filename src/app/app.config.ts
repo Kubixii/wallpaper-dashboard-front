@@ -3,7 +3,9 @@ import {
   AsyncPipe,
   JsonPipe,
   NgClass,
+  NgComponentOutlet,
   NgStyle,
+  NgTemplateOutlet,
   SlicePipe,
 } from '@angular/common';
 import { RouterModule, provideRouter } from '@angular/router';
@@ -25,6 +27,8 @@ export const commonAngularComponents = [
   NgClass,
   JsonPipe,
   SlicePipe,
+  NgTemplateOutlet,
+  NgComponentOutlet,
 ];
 
 export const appComponents = [...commonAngularComponents];

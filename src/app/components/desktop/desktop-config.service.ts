@@ -21,6 +21,12 @@ export class DesktopConfigService {
 
   desktopModeEnum = DesktopMode;
 
+  iconSize: { width: number; height: number; multiplier: number } = {
+    width: 0,
+    height: 0,
+    multiplier: 0,
+  };
+
   changeDesktopMode(mode: DesktopMode): void {
     this.desktopMode.next(mode);
   }

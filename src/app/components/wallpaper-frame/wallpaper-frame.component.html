@@ -2,8 +2,9 @@
   #swapImage
   [@fade]="{
     value: animationRunning,
-    params: { prevWallpaper: prevWallpaper$ | async }
+    params: { prevWallpaper: prevWallpaper$ | async },
   }"
+  [@.disabled]="initialLoading"
   class="swap-img"
 ></div>
 <div #primaryImage class="primary-img"></div>

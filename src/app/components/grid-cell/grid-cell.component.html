@@ -1,18 +1,30 @@
 @let isDragging = isDragging$ | async;
 <div
-  [ngClass]="{ 'highlight-on-drag': isDragging }"
   class="hover-threshold"
+  [ngClass]="{ 'highlight-on-drag': isDragging }"
+  [ngStyle]="hoverThresholdPosition()"
 ></div>
+{{ hoverThresholdPosition | json }}
 <div
   class="bounding-box"
+  tabindex="0"
   [ngClass]="{ 'bounding-box--see-through': isDragging }"
 >
-  @if (icon().id || desktopMode() === DesktopMode.EDIT) {
-    @if (icon().data.title) {
-      <div>
-        <img [src]="icon().data.icon" />
-        <p>{{ icon().data.title }}</p>
-      </div>
+  @switch (icon().data.type) {
+    @case ("icon") {
+      <wd-grid-cell-icon
+        tabindex="0"
+        [desktopMode]="desktopMode()"
+        [icon]="icon()"
+      />
     }
+    @case ("folder") {
+      <wd-grid-cell-folder
+        tabindex="0"
+        [desktopMode]="desktopMode()"
+        [icon]="icon()"
+      />
+    }
+    @default {}
   }
 </div>

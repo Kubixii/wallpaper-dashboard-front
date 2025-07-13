@@ -1,6 +1,6 @@
 :host {
   position: absolute;
-  z-index: 3;
+  z-index: 11;
   left: 0;
   top: 0;
   height: 100%;
@@ -17,7 +17,7 @@
 
   &:hover {
     box-shadow: -1px 0 1px 1px inset #b7b7b7;
-    z-index: 3;
+    z-index: 11;
     left: 0;
     background-color: #efefef83;
     backdrop-filter: blur(4px);

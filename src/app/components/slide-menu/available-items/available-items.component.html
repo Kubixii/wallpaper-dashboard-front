@@ -6,7 +6,13 @@
         [cdkDragFreeDragPosition]="(snapToGrid$ | async) ?? { x: 0, y: 0 }"
         (cdkDragReleased)="checkBoundariesAndPlaceItem($event, item)"
         [icon]="item"
+        [cellSizeMultiplier]="1"
         [index]="$index"
+        [cellType]="'sidebar'"
+        [baseCellWidth]="50"
+        [baseCellHeight]="50"
+        (cdkDragStarted)="isDragging.next(true)"
+        (cdkDragDropped)="isDragging.next(false)"
       />
     </div>
   }

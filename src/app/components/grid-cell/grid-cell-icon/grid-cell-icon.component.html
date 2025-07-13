@@ -1,0 +1,15 @@
+<div
+  wdDoubleClick
+  class="icon"
+  (onDoubleClick)="
+    icon().id && desktopMode() === desktopModeEnum.DEFAULT ? onClick() : null
+  "
+>
+  <div class="icon-image">
+    <img [src]="icon().data.icon" />
+    <!-- <img src="http://localhost:3000/static/blob.svg" /> -->
+  </div>
+  <div class="icon-name">
+    <p>{{ icon().data.title }}</p>
+  </div>
+</div>

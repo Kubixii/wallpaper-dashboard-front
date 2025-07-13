@@ -1,0 +1,15 @@
+<div class="modal-window" [@openModal]>
+  <div class="header">
+    <h4>{{ i18n().title }}</h4>
+    <i class="close-button" (click)="_closeModal()"></i>
+  </div>
+  <div class="content"><ng-content /></div>
+  <div class="footer">
+    <button wdButton class="wd-button-text" (click)="_closeModal()">
+      {{ i18n().cancelButton ?? "Anuluj" }}
+    </button>
+    <button wdButton class="wd-button-primary" (click)="_submitModal()">
+      {{ i18n().submitButton ?? "Zapisz" }}
+    </button>
+  </div>
+</div>

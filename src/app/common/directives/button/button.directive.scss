@@ -1,0 +1,29 @@
+@mixin wd-button() {
+  .wd-button {
+    padding: 10px 24px;
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+    border-radius: 25px;
+  }
+
+  .wd-button-primary {
+    color: white;
+    font-size: 0.9em;
+    font-weight: 600;
+    background-color: #748873;
+
+    &:active {
+      background-color: #748873e1;
+    }
+  }
+
+  .wd-button-text {
+    color: #748873;
+    font-weight: 600;
+
+    &:active {
+      color: #5c717a;
+    }
+  }
+}

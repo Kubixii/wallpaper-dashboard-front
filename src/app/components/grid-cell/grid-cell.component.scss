@@ -1,7 +1,17 @@
+:host {
+  display: block;
+  border-radius: 5px;
+
+  &:has(wd-grid-cell-icon):hover,
+  &:has(wd-grid-cell-folder):hover {
+    background-color: rgba(47, 47, 47, 0.8);
+    box-shadow: 0 0 1px 1px rgba(124, 124, 124, 0.9);
+    cursor: pointer;
+  }
+}
+
 .hover-threshold {
   position: absolute;
-  width: 72px;
-  height: 72px;
   overflow: hidden;
 }
 
@@ -10,11 +20,17 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 100%;
   height: 100%;
   position: relative;
   color: white;
   background-color: transparent;
+
+  &:has(wd-grid-cell-icon):focus,
+  &:has(wd-grid-cell-folder):focus {
+    overflow: visible !important;
+    background-color: #6f6f6f45;
+    box-shadow: 0 0 1px 1px #6f6f6f6d;
+  }
 
   &--see-through {
     pointer-events: none;
@@ -25,5 +41,3 @@
   background-color: #444444d0;
   border-radius: 8px;
 }
-
-// PRZENIESC STYLE IKONKI TUTAJ OGOLNIE I DODAC TEXT SHADOW DLA CZYTELNOSCI

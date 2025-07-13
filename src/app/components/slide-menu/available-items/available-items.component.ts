@@ -29,10 +29,12 @@ export class AvailableItemsComponent {
     map(() => ({ x: 0, y: 0 }) as Point),
   );
 
+  protected isDragging = this.iconGridConfigService.isDragging$;
+
   protected items: GridCell[] = new Array(10).fill(0).map((_, i) => ({
     id: `${Math.random()}`,
     index: i,
-    data: { icon: '', title: i.toString() },
+    data: { icon: '', title: i.toString(), type: 'icon' },
     bottomRight: { x: 0, y: 0 },
     topLeft: { x: 0, y: 0 },
   }));

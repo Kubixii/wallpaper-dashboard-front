@@ -1,0 +1,26 @@
+import { Component, input } from '@angular/core';
+import {
+  DesktopMode,
+  GridCell,
+} from '../../../common/interfaces/desktop.schema';
+
+import { DoubleClickDirective } from '../../../common/directives/double-click.directive';
+import { appComponents } from '../../../app.config';
+
+@Component({
+  selector: 'wd-grid-cell-icon',
+  imports: [...appComponents, DoubleClickDirective],
+  templateUrl: './grid-cell-icon.component.html',
+  styleUrl: './grid-cell-icon.component.scss',
+})
+export class GridCellIconComponent {
+  icon = input.required<GridCell<'icon'>>();
+
+  desktopMode = input<DesktopMode>();
+
+  protected readonly desktopModeEnum = DesktopMode;
+
+  onClick(): void {
+    console.log(this.icon());
+  }
+}

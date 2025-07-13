@@ -9,8 +9,15 @@
       [iconGrid]="
         desktops.desktopIcons | slice: index : index + iconsPerInstance
       "
+      [baseCellWidth]="baseWidth"
+      [baseCellHeight]="baseHeight"
+      [cellSizeMultiplier]="cellSizeMultiplier"
       [desktopIndex]="$index"
       [iconsPerInstance]="iconsPerInstance"
     />
+  } @empty {
+    <div class="no-instance-defined">
+      No desktop config present, please create one.
+    </div>
   }
 </div>

@@ -13,15 +13,16 @@ export const fade = trigger('fade', [
       backgroundImage: 'url({{prevWallpaper}})',
       opacity: 1,
     }),
-    { params: { prevWallpaper: null } }
+    { params: { prevWallpaper: null } },
   ),
   state(
     'hidden',
     style({
       backgroundImage: 'url({{prevWallpaper}})',
       opacity: 0,
+      filter: 'blur(50px)',
     }),
-    { params: { prevWallpaper: null } }
+    { params: { prevWallpaper: null } },
   ),
   transition(
     'hidden => visible',
@@ -29,7 +30,7 @@ export const fade = trigger('fade', [
       backgroundImage: 'url({{prevWallpaper}})',
       opacity: 1,
     }),
-    { params: { prevWallpaper: null } }
+    { params: { prevWallpaper: null } },
   ),
-  transition('visible => hidden', animate('1000ms ease-in')),
+  transition('visible => hidden', animate('1750ms ease-in-out')),
 ]);

@@ -1,4 +1,12 @@
-import { AfterViewInit, Component, Input, inject, input } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  HostBinding,
+  Input,
+  OnInit,
+  inject,
+  input,
+} from '@angular/core';
 import {
   BehaviorSubject,
   ReplaySubject,
@@ -17,11 +25,10 @@ import {
   Desktop,
   DesktopMode,
   GridCell,
-  Icon,
+  IconType,
 } from '../../common/interfaces/desktop.schema';
 
 import { DesktopConfigService } from '../desktop/desktop-config.service';
-import { DoubleClickDirective } from '../../common/directives/double-click.directive';
 import { GridCellComponent } from '../grid-cell/grid-cell.component';
 import { IconGridConfigService } from './icon-grid-config.service';
 import { SlideMenuConfigService } from '../slide-menu/slide-menu-config.service';
@@ -36,20 +43,26 @@ import { appComponents } from '../../app.config';
     CdkDragPreview,
     CdkDropList,
     GridCellComponent,
-    DoubleClickDirective,
   ],
   templateUrl: './icon-grid.component.html',
   styleUrl: './icon-grid.component.scss',
 })
-export class IconGridComponent implements AfterViewInit {
-  @Input()
-  iconGrid: GridCell[];
+export class IconGridComponent implements OnInit, AfterViewInit {
+  @HostBinding('style.gridTemplateRows') templateRows: string;
 
-  @Input()
-  desktopIndex: number;
+  @HostBinding('style.gridTemplateColumns') templateColumns: string;
 
-  @Input()
-  iconsPerInstance: number;
+  iconGrid = input<GridCell[]>();
+
+  desktopIndex = input.required<number>();
+
+  iconsPerInstance = input.required<number>();
+
+  baseCellWidth = input.required<number>();
+
+  baseCellHeight = input.required<number>();
+
+  cellSizeMultiplier = input.required<number>();
 
   private snapToGrid = new ReplaySubject<void>(1);
 
@@ -72,20 +85,25 @@ export class IconGridComponent implements AfterViewInit {
 
   protected initialLoading$ = new BehaviorSubject<boolean>(true);
 
+  ngOnInit(): void {
+    this.templateRows = `repeat(auto-fill, ${this.baseCellHeight() * this.cellSizeMultiplier()}px)`;
+    this.templateColumns = `repeat(auto-fill, ${this.baseCellWidth() * this.cellSizeMultiplier()}px)`;
+  }
+
   ngAfterViewInit(): void {
-    this.initialLoading$.pipe(take(1)).subscribe((shouldBound) => {
-      (
+    const currIndex = this.desktopIndex() * this.iconsPerInstance();
+
+    this.iconGridConfigService.recalculateBounds.subscribe(() => {
+      const test = (
         Array.from(
           document.getElementsByClassName('bounding-box'),
         ) as HTMLDivElement[]
-      ).map((cell: HTMLDivElement, index) => {
-        this.iconGridConfigService.getBoundingRect(index, cell, shouldBound);
+      ).slice(currIndex, currIndex + this.iconsPerInstance());
+
+      test.map((cell: HTMLDivElement, index) => {
+        this.iconGridConfigService.getBoundingRect(currIndex + index, cell);
       });
     });
-  }
-
-  onClick(id: string): void {
-    console.log(id);
   }
 
   checkBoundariesAndPlaceItem(

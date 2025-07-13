@@ -1,4 +1,10 @@
 /* You can add global styles to this file, and also import other style files */
+@use "./app/common/directives/button/button.directive.scss" as wd-button;
+
+* > {
+  @include wd-button.wd-button;
+}
+
 * {
   margin: 0;
   padding: 0;

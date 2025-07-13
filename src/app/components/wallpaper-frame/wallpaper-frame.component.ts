@@ -1,13 +1,5 @@
 import {
-  Component,
-  ElementRef,
-  HostBinding,
-  OnDestroy,
-  OnInit,
-  ViewChild,
-  inject,
-} from '@angular/core';
-import {
+  BehaviorSubject,
   ReplaySubject,
   Subject,
   Subscription,
@@ -18,6 +10,15 @@ import {
   take,
   tap,
 } from 'rxjs';
+import {
+  Component,
+  ElementRef,
+  HostBinding,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  inject,
+} from '@angular/core';
 
 import { HttpClient } from '@angular/common/http';
 import { WallpaperFrameService } from './wallpaper-frame.service';
@@ -47,6 +48,8 @@ export class WallpaperFrameComponent implements OnInit, OnDestroy {
 
   private sub: Subscription;
 
+  protected initialLoading = true;
+
   protected currentWallpaper$ = new ReplaySubject<string>(1);
 
   protected prevWallpaper$ = new ReplaySubject<string>(1);
@@ -61,6 +64,7 @@ export class WallpaperFrameComponent implements OnInit, OnDestroy {
         tap(() => (this.animationRunning = 'visible')),
       )
       .subscribe((wallpaper) => {
+        this.initialLoading = false;
         this.currentWallpaper$
           .pipe(take(1))
           .subscribe((w) => this.prevWallpaper$.next(w));
@@ -74,9 +78,9 @@ export class WallpaperFrameComponent implements OnInit, OnDestroy {
         }, 1001);
 
         // TODO ODKOMENTOWAĆ ŻEBY SIĘ ZMIENIAŁO, ALE DODAM MOŻE JAKIEŚ UI DO OPCJI I MOŻNA BĘDZIE WŁĄCZYĆ/WYŁĄCZYĆ I USTAWIĆ CO ILE (bo tak xd)
-        // setTimeout(() => {
-        //   this.requestWallpaper$.next();
-        // }, WALLPAPER_SWAP_TIMEOUT);
+        setTimeout(() => {
+          this.requestWallpaper$.next();
+        }, WALLPAPER_SWAP_TIMEOUT);
       });
   }
 

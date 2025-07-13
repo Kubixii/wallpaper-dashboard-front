@@ -2,7 +2,7 @@ import { BehaviorSubject, ReplaySubject, take } from 'rxjs';
 import {
   Desktop,
   GridCell,
-  Icon,
+  IconType,
 } from '../../common/interfaces/desktop.schema';
 import { Injectable, inject } from '@angular/core';
 
@@ -16,6 +16,8 @@ export class IconGridConfigService {
   private desktopConfigService = inject(DesktopConfigService);
 
   isDragging$ = new BehaviorSubject<boolean>(false);
+
+  recalculateBounds = new ReplaySubject<void>(1);
 
   placeOnDesktop(
     iconGrid: GridCell[],
@@ -38,10 +40,10 @@ export class IconGridConfigService {
 
     switch (type) {
       case 'swap': {
-        if (foundIndex >= 0 && iconGrid[foundIndex].data.title === '') {
-          const tempIndex: Icon = iconGrid[icon.index].data as Icon;
+        if (foundIndex >= 0 && iconGrid[foundIndex].data.type === 'empty') {
+          const tempIndex: IconType = iconGrid[icon.index].data as IconType;
 
-          const tempFound: Icon = iconGrid[foundIndex].data as Icon;
+          const tempFound: IconType = iconGrid[foundIndex].data as IconType;
 
           iconGrid[icon.index] = {
             ...iconGrid[icon.index],
@@ -56,8 +58,8 @@ export class IconGridConfigService {
         break;
       }
       case 'copy': {
-        if (foundIndex >= 0 && iconGrid[foundIndex].data.title === '') {
-          const tempIndex: Icon = iconGrid[icon.index].data as Icon;
+        if (foundIndex >= 0 && iconGrid[foundIndex].data.type === 'empty') {
+          const tempIndex: IconType = iconGrid[icon.index].data as IconType;
 
           iconGrid[foundIndex] = {
             ...iconGrid[foundIndex],
@@ -70,8 +72,7 @@ export class IconGridConfigService {
         iconGrid[icon.index] = {
           ...iconGrid[icon.index],
           data: {
-            icon: '',
-            title: '',
+            type: 'empty',
           },
         };
         break;
@@ -85,20 +86,19 @@ export class IconGridConfigService {
   getBoundingRect(
     index: number,
     element: HTMLDivElement,
-    shouldBound: boolean,
+    // shouldBound: boolean,
   ): void {
-    if (shouldBound)
-      this.desktopConfigService.iconGrid
-        .pipe(take(1))
-        .subscribe((icon: GridCell[]) => {
-          const rect = element.getBoundingClientRect();
-          const temp = icon;
+    // if (shouldBound)
+    this.desktopConfigService.iconGrid
+      .pipe(take(1))
+      .subscribe((icon: GridCell[]) => {
+        const rect = element.getBoundingClientRect();
+        const temp = icon;
 
-          icon[index].topLeft = { x: rect.left, y: rect.top };
-          icon[index].bottomRight = { x: rect.right, y: rect.bottom };
-          icon[index].index = index;
+        icon[index].topLeft = { x: rect.left, y: rect.top };
+        icon[index].bottomRight = { x: rect.right, y: rect.bottom };
 
-          this.desktopConfigService.iconGrid.next(icon);
-        });
+        this.desktopConfigService.iconGrid.next(icon);
+      });
   }
 }

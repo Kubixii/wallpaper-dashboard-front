@@ -1,26 +1,23 @@
 @let desktopMode = desktopMode$ | async;
-@for (icon of iconGrid; track icon.id) {
+@for (icon of iconGrid(); track icon.id) {
   <div cdkDropList>
     <wd-grid-cell
       cdkDrag
-      wdDoubleClick
-      class="icon icon-wrapper"
       [ngClass]="{ 'edit-mode': desktopMode === desktopModeEnum.EDIT }"
       [cdkDragDisabled]="
-        desktopMode === desktopModeEnum.DEFAULT || icon.data.title === ''
+        desktopMode === desktopModeEnum.DEFAULT || icon.data.type === 'empty'
       "
       [cdkDragFreeDragPosition]="(snapToGrid$ | async) ?? { x: 0, y: 0 }"
       [icon]="icon"
-      [index]="$index + desktopIndex * iconsPerInstance"
+      [index]="$index + desktopIndex() * iconsPerInstance()"
       [desktopMode]="desktopMode ?? desktopModeEnum.DEFAULT"
+      [cellType]="'desktop'"
+      [baseCellWidth]="baseCellWidth()"
+      [baseCellHeight]="baseCellHeight()"
+      [cellSizeMultiplier]="cellSizeMultiplier()"
       (cdkDragReleased)="checkBoundariesAndPlaceItem($event, icon)"
       (cdkDragStarted)="isDragging.next(true)"
       (cdkDragDropped)="isDragging.next(false)"
-      (onDoubleClick)="
-        icon.id && desktopMode === desktopModeEnum.DEFAULT
-          ? onClick(icon.id)
-          : null
-      "
     />
   </div>
 }

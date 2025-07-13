@@ -1,11 +1,14 @@
 <div class="tool-buttons">
-  <button (click)="triggerEditMode()">Edytuj</button>
-  <!-- @let desktopMode = desktopMode$ | async; -->
-  <!-- {{ desktopMode }} -->
-  @if ((desktopMode$ | async) === DesktopMode.EDIT) {
-    <button (click)="saveLayout()">Zapisz</button>
-    <button (click)="cancelChanges()">Anuluj</button>
+  @if (hasConfig$ | async) {
+    <button (click)="triggerEditMode()">Edytuj</button>
+    @if ((desktopMode$ | async) === DesktopMode.EDIT) {
+      <button (click)="saveLayout()">Zapisz</button>
+      <button (click)="cancelChanges()">Anuluj</button>
+      <wd-available-items />
 
-    <wd-available-items />
+      <button (click)="addFolder()">Dodaj folder</button>
+    }
+  } @else {
+    <button (click)="openInitConfig()">Utwórz konfigurację</button>
   }
 </div>

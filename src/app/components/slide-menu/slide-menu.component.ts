@@ -1,10 +1,12 @@
 import { Component, HostListener, inject } from '@angular/core';
-import { switchMap, take } from 'rxjs';
+import { DesktopMode, GridCell } from '../../common/interfaces/desktop.schema';
+import { map, switchMap, take, tap } from 'rxjs';
 
 import { AvailableItemsComponent } from './available-items/available-items.component';
 import { DesktopConfigService } from '../desktop/desktop-config.service';
-import { DesktopMode } from '../../common/interfaces/desktop.schema';
 import { DesktopService } from '../desktop/desktop.service';
+import { InitializeConfigModalComponent } from './initialize-config-modal/initialize-config-modal.component';
+import { ModalService } from '../../common/services/modal.service';
 import { SlideMenuConfigService } from './slide-menu-config.service';
 import { SlideMenuService } from './slide-menu.service';
 import { appComponents } from '../../app.config';
@@ -34,9 +36,15 @@ export class SlideMenuComponent {
 
   private slideMenuConfigService = inject(SlideMenuConfigService);
 
+  private modalService = inject(ModalService);
+
   protected readonly DesktopMode = DesktopMode;
 
   protected desktopMode$ = this.desktopConfigService.desktopMode$;
+
+  protected hasConfig$ = this.desktopConfigService.iconGrid.pipe(
+    map((grid) => !!grid.length),
+  );
 
   triggerEditMode(): void {
     this.desktopConfigService.changeDesktopMode(DesktopMode.EDIT);
@@ -56,5 +64,29 @@ export class SlideMenuComponent {
   cancelChanges(): void {
     this.desktopConfigService.requestDesktop.next();
     this.desktopConfigService.changeDesktopMode(DesktopMode.DEFAULT);
+  }
+
+  addFolder(): void {
+    this.desktopConfigService.iconGrid.pipe(take(1)).subscribe((layout) => {
+      layout.every((cell, index) => {
+        if (cell.data.type === 'empty') {
+          layout[index].data = {
+            icon: '',
+            type: 'folder',
+            title: 'New folder',
+            icons: [],
+          };
+          this.desktopConfigService.iconGrid.next(layout);
+          return false;
+        }
+        return true;
+      });
+    });
+  }
+
+  openInitConfig(): void {
+    this.modalService.open(InitializeConfigModalComponent).then(() => {
+      this.desktopConfigService.requestDesktop.next();
+    });
   }
 }
