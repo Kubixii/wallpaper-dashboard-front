@@ -1,6 +1,7 @@
 import { Injectable, TemplateRef, inject } from '@angular/core';
 
 import { ComponentType } from '@angular/cdk/portal';
+import { PortalConfig } from '../components/portal/portal.schema';
 import { PortalService } from '../components/portal/portal.service';
 
 @Injectable({
@@ -10,9 +11,8 @@ export class ModalService {
   private portalService = inject(PortalService);
 
   open<Context = any, Return = any>(
-    modal: TemplateRef<any> | ComponentType<any>,
-    context?: Context,
+    config: PortalConfig<Context, Return>,
   ): Promise<any> {
-    return this.portalService.open(modal, context);
+    return this.portalService.open(config);
   }
 }

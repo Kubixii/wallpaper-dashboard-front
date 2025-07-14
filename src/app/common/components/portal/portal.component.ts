@@ -32,6 +32,8 @@ export class PortalComponent {
 
   protected isVisible$ = this.portalService.portalVisible$;
 
+  protected hasBackdrop$ = this.portalService.hasBackdrop$;
+
   close(): void {
     this.portalService.closePortalSubject.next(['resolve', undefined]);
   }

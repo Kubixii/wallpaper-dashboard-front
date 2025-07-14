@@ -85,8 +85,10 @@ export class SlideMenuComponent {
   }
 
   openInitConfig(): void {
-    this.modalService.open(InitializeConfigModalComponent).then(() => {
-      this.desktopConfigService.requestDesktop.next();
-    });
+    this.modalService
+      .open({ content: InitializeConfigModalComponent })
+      .then(() => {
+        this.desktopConfigService.requestDesktop.next();
+      });
   }
 }

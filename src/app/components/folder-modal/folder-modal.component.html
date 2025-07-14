@@ -1,1 +1,8 @@
-
+@let isClosing = isClosing$ | async;
+<div
+  class="folder-window"
+  [ngClass]="{
+    'scale-folder-enter': !isClosing,
+    'scale-folder-leave': isClosing,
+  }"
+></div>

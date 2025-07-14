@@ -1,7 +1,13 @@
 @let isVisible = isVisible$ | async;
+@let hasBackdrop = hasBackdrop$ | async;
 @if (isVisible) {
   <div class="portal-wrapper" @dumbPortal>
-    <div class="background" (click)="close()"></div>
+    <div
+      class="background"
+      [ngClass]="{ 'backdrop-color': hasBackdrop }"
+      (click)="close()"
+    ></div>
+
     <div class="portal-content" @dumbPortal>
       @let portalContent = portalContent$ | async;
       @if (portalContent?.[0] === "template") {

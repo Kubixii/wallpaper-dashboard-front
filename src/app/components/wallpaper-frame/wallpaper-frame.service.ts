@@ -1,17 +1,19 @@
-import { Observable, of } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map, of } from 'rxjs';
 
-import { Injectable } from '@angular/core';
-import { imagesSrc } from '../../common/images';
+import { HttpClient } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WallpaperFrameService {
-  protected readonly images = imagesSrc;
+  private http = inject(HttpClient);
 
   getNextWallpaper(): Observable<string> {
-    return of(
-      this.images[Math.floor(Math.random() * (this.images.length - 1) + 1)]
-    );
+    return this.http
+      .get('http://localhost:3000/wallpaper')
+      .pipe(
+        map((res: any) => `http://localhost:3000${res.data.wallpaperPath}`),
+      );
   }
 }

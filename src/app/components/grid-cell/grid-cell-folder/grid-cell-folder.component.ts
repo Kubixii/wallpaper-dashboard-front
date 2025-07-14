@@ -26,6 +26,8 @@ export class GridCellFolderComponent {
 
   icon = input.required<GridCell<'folder'>>();
 
+  desktopIndex = input<number>();
+
   desktopMode = input<DesktopMode>();
 
   protected readonly desktopModeEnum = DesktopMode;
@@ -34,7 +36,11 @@ export class GridCellFolderComponent {
     this.elementRef.nativeElement.blur();
 
     this.modalService
-      .open(FolderModalComponent, { icon: this.icon() })
+      .open({
+        content: FolderModalComponent,
+        context: { icon: this.icon(), desktopIndex: this.desktopIndex() },
+        options: { backdrop: false },
+      })
       .then(() => {});
   }
 }

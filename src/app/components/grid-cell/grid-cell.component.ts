@@ -34,6 +34,8 @@ export class GridCellComponent implements OnInit {
 
   index = input.required<number>();
 
+  desktopIndex = input<number>();
+
   baseCellWidth = input.required<number>();
 
   baseCellHeight = input.required<number>();
