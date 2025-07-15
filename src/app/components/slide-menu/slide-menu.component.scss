@@ -3,7 +3,7 @@
   z-index: 11;
   left: 0;
   top: 0;
-  height: 100%;
+  height: calc(100vh - 25px);
   width: 300px;
   left: -(calc(300px - 8px));
   background-color: transparent;

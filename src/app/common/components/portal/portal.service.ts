@@ -1,15 +1,18 @@
 import { BehaviorSubject, ReplaySubject, Subject, take } from 'rxjs';
-import { Injectable, InjectionToken, TemplateRef, inject } from '@angular/core';
+import {
+  ComponentRef,
+  Injectable,
+  Injector,
+  createComponent,
+} from '@angular/core';
 
-import { ComponentType } from '@angular/cdk/portal';
 import { MODAL_CONTEXT } from './portal.provider';
 import { PortalConfig } from './portal.schema';
+import { app } from '../../../../main';
 
 @Injectable({ providedIn: 'root' })
 export class PortalService {
-  private portalContent = new ReplaySubject<
-    TemplateRef<any> | ComponentType<any> | null
-  >();
+  private portalContent = new ReplaySubject<ComponentRef<any>>();
 
   private portalVisible = new BehaviorSubject<boolean>(false);
 
@@ -25,14 +28,14 @@ export class PortalService {
 
   onCloseSubject = new Subject<void>();
 
-  context = new BehaviorSubject<any>(undefined);
-
   open<Context = any, Return = any>(
     config: PortalConfig<Context, Return>,
   ): Promise<any> {
-    this.context.next(config.context);
-    this.portalContent.next(config.content);
     this.portalVisible.next(true);
+
+    setTimeout(() => {
+      this.createPortalContent<Context, Return>(config);
+    }, 0);
 
     if (!!config?.options)
       this.hasBackdrop.next(config.options?.backdrop ?? true);
@@ -46,10 +49,30 @@ export class PortalService {
     });
   }
 
+  private async createPortalContent<Context = any, Return = any>(
+    config: PortalConfig<Context, Return>,
+  ) {
+    const injector = Injector.create([
+      { provide: MODAL_CONTEXT, useValue: config.context },
+    ]);
+
+    const applicationRef = await app;
+
+    const host = document.getElementsByClassName('portal-content')[0];
+
+    const component = createComponent<any>(config.content, {
+      elementInjector: injector,
+      hostElement: host,
+      environmentInjector: applicationRef.injector,
+    });
+
+    applicationRef.attachView(component.hostView);
+    component.changeDetectorRef.detectChanges();
+  }
+
   close(): void {
     this.onCloseSubject.next();
     setTimeout(() => {
-      this.portalContent.next(null);
       this.portalVisible.next(false);
     }, 0);
   }

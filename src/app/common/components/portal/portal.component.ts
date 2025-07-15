@@ -22,14 +22,6 @@ import { dumbPortal } from '../../animations/dumb-portal';
 export class PortalComponent {
   private portalService = inject(PortalService);
 
-  protected portalContent$: Observable<any> =
-    this.portalService.portalContent$.pipe(
-      switchMap((c) => {
-        if (c instanceof TemplateRef) return of(['template', c]);
-        else return of(['component', c]);
-      }),
-    );
-
   protected isVisible$ = this.portalService.portalVisible$;
 
   protected hasBackdrop$ = this.portalService.hasBackdrop$;

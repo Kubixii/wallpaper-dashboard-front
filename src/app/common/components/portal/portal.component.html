@@ -8,14 +8,6 @@
       (click)="close()"
     ></div>
 
-    <div class="portal-content" @dumbPortal>
-      @let portalContent = portalContent$ | async;
-      @if (portalContent?.[0] === "template") {
-        <ng-container [ngTemplateOutlet]="portalContent?.[1]" />
-      }
-      @if (portalContent?.[0] === "component") {
-        <ng-container [ngComponentOutlet]="portalContent?.[1]" />
-      }
-    </div>
+    <div class="portal-content" @dumbPortal></div>
   </div>
 }

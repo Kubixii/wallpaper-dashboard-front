@@ -47,10 +47,9 @@ export class FolderModalComponent implements OnInit {
 
   instance = inject(MODAL_INSTANCE);
 
-  context =
-    inject<Observable<{ icon: GridCell<'folder'>; desktopIndex: number }>>(
-      MODAL_CONTEXT,
-    );
+  context = inject<{ icon: GridCell<'folder'>; desktopIndex: number }>(
+    MODAL_CONTEXT,
+  );
 
   protected isClosing$ = new BehaviorSubject<boolean>(false);
 
@@ -70,40 +69,38 @@ export class FolderModalComponent implements OnInit {
   }
 
   getOffset(): void {
-    this.context.subscribe((data) => {
-      const { topLeft } = data.icon;
-      const { iconSize } = this.desktopConfigService;
+    const { topLeft } = this.context.icon;
+    const { iconSize } = this.desktopConfigService;
 
-      console.log(data);
+    this.left =
+      topLeft.x + iconSize.width * iconSize.multiplier * 0.5 - this.width / 2;
+    this.top =
+      topLeft.y + iconSize.height * iconSize.multiplier * 0.5 - this.height / 2;
 
-      this.left =
-        topLeft.x + iconSize.width * iconSize.multiplier * 0.5 - this.width / 2;
-      this.top =
-        topLeft.y +
-        iconSize.height * iconSize.multiplier * 0.5 -
-        this.height / 2;
+    const translate = { X: 0, Y: 0 };
 
-      const translate = { X: 0, Y: 0 };
+    if (this.left - this.width < this.context.desktopIndex * 1920)
+      translate.X = this.context.desktopIndex * 1920 - this.left + 8;
 
-      if (this.left - this.width < data.desktopIndex * 1920) {
-        translate.X = 1920 - this.left + 8;
-      }
+    if (this.left + this.width > (this.context.desktopIndex + 1) * 1920)
+      translate.X = -(
+        this.left +
+        this.width -
+        (this.context.desktopIndex + 1) * 1920 +
+        8
+      );
 
-      if (this.left + this.width > (data.desktopIndex + 1) * 1920)
-        translate.X = -(this.left + this.width - 1920 + 8);
+    if (this.top < 0) translate.Y = this.top * -1 + 8;
 
-      if (this.top < 0) translate.Y = this.top * -1 + 8;
+    if (this.top + this.height > 1030)
+      translate.Y = -(this.top + this.height - 1030 + 8);
 
-      if (this.top + this.height > 1030)
-        translate.Y = -(this.top + this.height - 1030 + 8);
+    this.transform = `translate(${Math.floor(translate.X)}px,${Math.floor(translate.Y)}px)`;
 
-      this.transform = `translate(${Math.floor(translate.X)}px,${Math.floor(translate.Y)}px)`;
-
-      this.translateFolder.params = {
-        ...this.translateFolder.params,
-        translateX: Math.floor(translate.X),
-        translateY: Math.floor(translate.Y),
-      };
-    });
+    this.translateFolder.params = {
+      ...this.translateFolder.params,
+      translateX: Math.floor(translate.X),
+      translateY: Math.floor(translate.Y),
+    };
   }
 }

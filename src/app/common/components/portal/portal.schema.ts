@@ -1,8 +1,9 @@
+import { TemplateRef, Type } from '@angular/core';
+
 import { ComponentType } from '@angular/cdk/portal';
-import { TemplateRef } from '@angular/core';
 
 export interface PortalConfig<Context = any, Return = any> {
-  content: TemplateRef<any> | ComponentType<any>;
+  content: Type<any>;
   context?: Context;
   options?: {
     backdrop?: boolean;

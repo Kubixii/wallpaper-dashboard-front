@@ -29,13 +29,4 @@ export const MODAL_INSTANCE = new InjectionToken<ModalInstance>(
   },
 );
 
-export const MODAL_CONTEXT = new InjectionToken<Observable<any>>(
-  'MODAL_CONTEXT',
-  {
-    providedIn: 'root',
-    factory: () => {
-      const portalService = inject(PortalService);
-      return portalService.context.asObservable();
-    },
-  },
-);
+export const MODAL_CONTEXT = new InjectionToken<unknown>('MODAL_CONTEXT');
