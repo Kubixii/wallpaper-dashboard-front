@@ -1,6 +1,5 @@
 import { BehaviorSubject, ReplaySubject, take } from 'rxjs';
 import {
-  Desktop,
   GridCell,
   IconType,
 } from '../../common/interfaces/desktop.schema';
@@ -86,9 +85,7 @@ export class IconGridConfigService {
   getBoundingRect(
     index: number,
     element: HTMLDivElement,
-    // shouldBound: boolean,
   ): void {
-    // if (shouldBound)
     this.desktopConfigService.iconGrid
       .pipe(take(1))
       .subscribe((icon: GridCell[]) => {

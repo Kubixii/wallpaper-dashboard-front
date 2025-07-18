@@ -1,0 +1,39 @@
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0 40px;
+
+  input {
+    border: solid #c1c6ca 1px;
+    height: 4px;
+    border-radius: 5px;
+    -webkit-appearance: none;
+    width: 100%;
+
+    &::before {
+      display: flex;
+      content: attr(label-offset);
+      position: absolute;
+      justify-content: center;
+      align-items: center;
+      opacity: var(--label-visible);
+      width: 30px;
+      height: 30px;
+      margin-top: 24px;
+      margin-left: -36px;
+      transform: translateX(var(--label-offset));
+    }
+
+    &::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      border: 1px solid #000000;
+      display: block;
+      width: 20px;
+      aspect-ratio: 1/1;
+      border-radius: 50%;
+      background-color: #d8dfea;
+      cursor: pointer;
+    }
+  }
+}

@@ -4,6 +4,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  margin-top: 32px;
 }
 
 .folder-window {
@@ -16,12 +17,72 @@
   border-radius: 12px;
 }
 
+.folder-title {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  position: absolute;
+  top: -32px;
+  font-size: 16px;
+  padding: 4px;
+  max-width: calc(100% - 64px);
+
+  .editable {
+    text-overflow: initial;
+    overflow-x: scroll;
+    white-space: nowrap;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  span {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+
+    &:hover::before {
+      content: attr(tooltip);
+      display: block;
+      position: absolute;
+      text-wrap: pretty;
+      width: 300px;
+      min-height: 10px;
+      top: 32px;
+      left: -10.5%;
+      background-color: #7a7a7a;
+      color: rgb(233, 229, 223);
+      text-shadow: 0 0 3px black;
+      padding: 8px;
+      border-radius: 4px;
+    }
+  }
+}
+
+.edit-button {
+  img {
+    background-color: transparent;
+    height: 16px;
+  }
+}
+
+// ANIMATIONS
 .scale-folder-enter {
   animation: scaleFolderUp 0.2s ease-in forwards;
 }
 
 .scale-folder-leave {
   animation: scaleFolderDown 0.1s ease-in forwards;
+}
+
+.title-enter {
+  animation: moveTitleUp 0.2s ease-in forwards;
+}
+
+.title-leave {
+  animation: moveTitleDown 0.1s ease-in forwards;
 }
 
 @keyframes scaleFolderUp {
@@ -43,5 +104,23 @@
   100% {
     width: 0;
     height: 0;
+  }
+}
+
+@keyframes moveTitleUp {
+  0% {
+    top: 32px;
+  }
+  100% {
+    top: -32px;
+  }
+}
+
+@keyframes moveTitleDown {
+  0% {
+    top: -32px;
+  }
+  100% {
+    top: 32px;
   }
 }

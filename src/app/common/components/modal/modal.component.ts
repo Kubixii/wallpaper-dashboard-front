@@ -1,7 +1,6 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 import { ButtonDirective } from '../../directives/button/button.directive';
-import { MODAL_INSTANCE } from '../portal/portal.provider';
 import { ModalI18NConfig } from './modal.schema';
 import { openModal } from '../../animations/open-modal';
 

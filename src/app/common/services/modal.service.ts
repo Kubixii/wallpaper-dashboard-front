@@ -1,6 +1,5 @@
-import { Injectable, TemplateRef, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
-import { ComponentType } from '@angular/cdk/portal';
 import { PortalConfig } from '../components/portal/portal.schema';
 import { PortalService } from '../components/portal/portal.service';
 

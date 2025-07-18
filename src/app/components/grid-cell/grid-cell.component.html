@@ -13,6 +13,7 @@
   @switch (icon().data.type) {
     @case ("icon") {
       <wd-grid-cell-icon
+        class="icon-component"
         tabindex="0"
         [desktopMode]="desktopMode()"
         [icon]="icon()"
@@ -20,6 +21,7 @@
     }
     @case ("folder") {
       <wd-grid-cell-folder
+        class="icon-component"
         tabindex="0"
         [desktopMode]="desktopMode()"
         [icon]="icon()"

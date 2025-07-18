@@ -1,0 +1,18 @@
+<label>
+  <p>Wielkość komórki</p>
+  <div>
+    <input
+      type="range"
+      placeholder="0"
+      min="1"
+      max="10"
+      step="0.1"
+      [tabindex]="1"
+      [formControl]="control()"
+      [attr.label-offset]="control().value"
+      (mousedown)="labelVisible = true"
+      (mouseup)="labelVisible = false"
+      [ngStyle]="sliderWidth$ | async"
+    />
+  </div>
+</label>

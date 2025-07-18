@@ -1,13 +1,8 @@
 import {
   Component,
-  InjectionToken,
-  OnInit,
-  TemplateRef,
   inject,
 } from '@angular/core';
-import { Observable, map, of, switchMap, take, tap } from 'rxjs';
 
-import { ComponentType } from '@angular/cdk/portal';
 import { PortalService } from './portal.service';
 import { appComponents } from '../../../app.config';
 import { dumbPortal } from '../../animations/dumb-portal';

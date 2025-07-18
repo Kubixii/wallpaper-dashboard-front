@@ -26,4 +26,14 @@
       color: #5c717a;
     }
   }
+
+  .wd-button-icon {
+    cursor: pointer;
+    background-color: transparent;
+    border: none;
+
+    &:active {
+      color: #5c717a;
+    }
+  }
 }

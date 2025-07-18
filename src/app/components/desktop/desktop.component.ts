@@ -1,4 +1,3 @@
-import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, OnInit, inject } from '@angular/core';
 import { Desktop, DesktopMode } from '../../common/interfaces/desktop.schema';
 import { ReplaySubject, startWith, switchMap, take } from 'rxjs';

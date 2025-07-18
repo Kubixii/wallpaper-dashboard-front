@@ -1,10 +1,6 @@
 import {
-  BehaviorSubject,
   ReplaySubject,
-  Subject,
   Subscription,
-  combineLatest,
-  of,
   startWith,
   switchMap,
   take,
@@ -13,14 +9,12 @@ import {
 import {
   Component,
   ElementRef,
-  HostBinding,
   OnDestroy,
   OnInit,
   ViewChild,
   inject,
 } from '@angular/core';
 
-import { HttpClient } from '@angular/common/http';
 import { WallpaperFrameService } from './wallpaper-frame.service';
 import { commonAngularComponents } from '../../app.config';
 import { fade } from '../../common/animations/swap-image';

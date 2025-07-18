@@ -1,0 +1,10 @@
+  <label>
+    <p>{{ label() }}</p>
+    <input
+    type="number"
+      [min]="minValue() ?? null"
+      [step]="step() ?? null"
+      [placeholder]="placeholder()"
+      [formControl]="control()"
+    />
+  </label>

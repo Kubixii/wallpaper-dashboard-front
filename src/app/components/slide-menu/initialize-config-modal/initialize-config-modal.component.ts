@@ -14,10 +14,18 @@ import {
 import { MODAL_INSTANCE } from '../../../common/components/portal/portal.provider';
 import { ModalComponent } from '../../../common/components/modal/modal.component';
 import { take } from 'rxjs';
+import { NumberInputComponent } from '../../../common/components/inputs/number-input/number-input.component';
+import { SliderInputComponent } from '../../../common/components/inputs/slider-input/slider-input.component';
 
 @Component({
   selector: 'wd-initialize-config-modal',
-  imports: [ModalComponent, FormsModule, ReactiveFormsModule],
+  imports: [
+    ModalComponent,
+    FormsModule,
+    ReactiveFormsModule,
+    NumberInputComponent,
+    SliderInputComponent,
+  ],
   templateUrl: './initialize-config-modal.component.html',
   styleUrl: './initialize-config-modal.component.scss',
 })

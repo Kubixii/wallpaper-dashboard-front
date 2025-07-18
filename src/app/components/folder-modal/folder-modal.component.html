@@ -1,4 +1,6 @@
 @let isClosing = isClosing$ | async;
+@let isEdit = isEdit$ | async;
+@let isFolderNameEdit = isFolderNameEdit$ | async;
 <div
   class="folder-window"
   [ngClass]="{
@@ -6,3 +8,33 @@
     'scale-folder-leave': isClosing,
   }"
 ></div>
+<div
+  class="folder-title"
+  [ngClass]="{
+    'title-enter': !isClosing,
+    'title-leave': isClosing,
+  }"
+>
+  <span
+    #name
+    [ngClass]="{ editable: isFolderNameEdit }"
+    [attr.contenteditable]="isFolderNameEdit"
+    [attr.tooltip]="context.icon.data.title"
+  >
+    {{ context.icon.data.title }}
+  </span>
+  @if (isEdit === desktopMode.EDIT && !isFolderNameEdit) {
+    <button wdButton class="wd-button-icon edit-button" (click)="editName()">
+      <img [src]="IMAGES.EDIT" />
+    </button>
+  }
+  @if (isEdit === desktopMode.EDIT && isFolderNameEdit) {
+    <button
+      wdButton
+      class="wd-button-icon edit-button"
+      (click)="saveName(name.innerText)"
+    >
+      <img [src]="IMAGES.SAVE" />
+    </button>
+  }
+</div>

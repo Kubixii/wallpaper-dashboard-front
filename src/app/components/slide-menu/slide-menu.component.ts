@@ -1,10 +1,9 @@
 import { Component, HostListener, inject } from '@angular/core';
-import { DesktopMode, GridCell } from '../../common/interfaces/desktop.schema';
-import { map, switchMap, take, tap } from 'rxjs';
+import { DesktopMode } from '../../common/interfaces/desktop.schema';
+import { map, switchMap, take, } from 'rxjs';
 
 import { AvailableItemsComponent } from './available-items/available-items.component';
 import { DesktopConfigService } from '../desktop/desktop-config.service';
-import { DesktopService } from '../desktop/desktop.service';
 import { InitializeConfigModalComponent } from './initialize-config-modal/initialize-config-modal.component';
 import { ModalService } from '../../common/services/modal.service';
 import { SlideMenuConfigService } from './slide-menu-config.service';

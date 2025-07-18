@@ -1,4 +1,4 @@
-import { BehaviorSubject, Observable, take } from 'rxjs';
+import { BehaviorSubject, ReplaySubject, take } from 'rxjs';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,9 +12,10 @@ import {
 } from '../../common/components/portal/portal.provider';
 
 import { DesktopConfigService } from '../desktop/desktop-config.service';
-import { GridCell } from '../../common/interfaces/desktop.schema';
+import { DesktopMode, GridCell } from '../../common/interfaces/desktop.schema';
 import { appComponents } from '../../app.config';
 import { translateFolder } from '../../common/animations/open-folder';
+import { IMAGES } from '../../common/constants/images';
 
 @Component({
   selector: 'wd-folder-modal',
@@ -51,7 +52,15 @@ export class FolderModalComponent implements OnInit {
     MODAL_CONTEXT,
   );
 
+  protected readonly desktopMode = DesktopMode;
+
+  protected readonly IMAGES = IMAGES;
+
   protected isClosing$ = new BehaviorSubject<boolean>(false);
+
+  protected isEdit$ = this.desktopConfigService.desktopMode$;
+
+  protected isFolderNameEdit$ = new BehaviorSubject<boolean>(false);
 
   ngOnInit(): void {
     this.getFolderSize();
@@ -102,5 +111,23 @@ export class FolderModalComponent implements OnInit {
       translateX: Math.floor(translate.X),
       translateY: Math.floor(translate.Y),
     };
+  }
+
+  editName(): void {
+    this.isFolderNameEdit$.next(true);
+  }
+
+  saveName(newName: string): void {
+    this.desktopConfigService.iconGrid.pipe(take(1)).subscribe((grid) => {
+      const cell = grid.find((icon) => icon.index === this.context.icon.index);
+
+      if (cell) {
+        (grid[cell.index] as GridCell<'folder'>).data.title = newName;
+      }
+
+      this.desktopConfigService.iconGrid.next(grid);
+    });
+
+    this.isFolderNameEdit$.next(false);
   }
 }

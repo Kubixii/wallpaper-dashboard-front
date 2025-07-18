@@ -1,4 +1,4 @@
-import { BehaviorSubject, Observable } from 'rxjs';
+import {  Observable } from 'rxjs';
 import { InjectionToken, inject } from '@angular/core';
 
 import { PortalService } from './portal.service';

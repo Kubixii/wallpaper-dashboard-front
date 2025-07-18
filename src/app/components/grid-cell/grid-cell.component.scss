@@ -2,8 +2,7 @@
   display: block;
   border-radius: 5px;
 
-  &:has(wd-grid-cell-icon):hover,
-  &:has(wd-grid-cell-folder):hover {
+  &:has(.icon-component):hover {
     background-color: rgba(47, 47, 47, 0.8);
     box-shadow: 0 0 1px 1px rgba(124, 124, 124, 0.9);
     cursor: pointer;
@@ -20,13 +19,17 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  text-align: center;
   height: 100%;
   position: relative;
   color: white;
   background-color: transparent;
 
-  &:has(wd-grid-cell-icon):focus,
-  &:has(wd-grid-cell-folder):focus {
+  &:hover {
+    overflow: visible !important;
+  }
+
+  &:has(.icon-component):focus {
     overflow: visible !important;
     background-color: #6f6f6f45;
     box-shadow: 0 0 1px 1px #6f6f6f6d;
