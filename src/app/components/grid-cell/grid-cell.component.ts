@@ -1,4 +1,3 @@
-import { BehaviorSubject, tap } from 'rxjs';
 import {
   Component,
   HostBinding,
@@ -9,7 +8,6 @@ import {
 } from '@angular/core';
 import { DesktopMode, GridCell } from '../../common/interfaces/desktop.schema';
 
-import { DesktopConfigService } from '../desktop/desktop-config.service';
 import { GridCellFolderComponent } from './grid-cell-folder/grid-cell-folder.component';
 import { GridCellIconComponent } from './grid-cell-icon/grid-cell-icon.component';
 import { IconGridConfigService } from '../icon-grid/icon-grid-config.service';

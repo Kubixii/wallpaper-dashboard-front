@@ -2,7 +2,6 @@ import {
   AfterViewInit,
   Component,
   HostBinding,
-  Input,
   OnInit,
   inject,
   input,
@@ -21,12 +20,7 @@ import {
   CdkDropList,
   Point,
 } from '@angular/cdk/drag-drop';
-import {
-  Desktop,
-  DesktopMode,
-  GridCell,
-  IconType,
-} from '../../common/interfaces/desktop.schema';
+import { DesktopMode, GridCell } from '../../common/interfaces/desktop.schema';
 
 import { DesktopConfigService } from '../desktop/desktop-config.service';
 import { GridCellComponent } from '../grid-cell/grid-cell.component';
@@ -94,14 +88,23 @@ export class IconGridComponent implements OnInit, AfterViewInit {
     const currIndex = this.desktopIndex() * this.iconsPerInstance();
 
     this.iconGridConfigService.recalculateBounds.subscribe(() => {
-      const test = (
+      const icons = (
         Array.from(
           document.getElementsByClassName('bounding-box'),
         ) as HTMLDivElement[]
       ).slice(currIndex, currIndex + this.iconsPerInstance());
 
-      test.map((cell: HTMLDivElement, index) => {
-        this.iconGridConfigService.getBoundingRect(currIndex + index, cell);
+      icons.map((cell: HTMLDivElement, index) => {
+        this.desktopConfigService.iconGrid
+          .pipe(take(1))
+          .subscribe((icon: GridCell[]) => {
+            this.iconGridConfigService.getBoundingRect(
+              icon,
+              this.desktopConfigService.iconGrid,
+              currIndex + index,
+              cell,
+            );
+          });
       });
     });
   }

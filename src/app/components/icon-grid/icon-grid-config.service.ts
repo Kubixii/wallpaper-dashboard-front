@@ -1,8 +1,5 @@
-import { BehaviorSubject, ReplaySubject, take } from 'rxjs';
-import {
-  GridCell,
-  IconType,
-} from '../../common/interfaces/desktop.schema';
+import { BehaviorSubject, ReplaySubject, Subject, take } from 'rxjs';
+import { GridCell, IconType } from '../../common/interfaces/desktop.schema';
 import { Injectable, inject } from '@angular/core';
 
 import { CdkDrag } from '@angular/cdk/drag-drop';
@@ -40,9 +37,9 @@ export class IconGridConfigService {
     switch (type) {
       case 'swap': {
         if (foundIndex >= 0 && iconGrid[foundIndex].data.type === 'empty') {
-          const tempIndex: IconType = iconGrid[icon.index].data as IconType;
+          const tempIndex: IconType = iconGrid[icon.index].data;
 
-          const tempFound: IconType = iconGrid[foundIndex].data as IconType;
+          const tempFound: IconType = iconGrid[foundIndex].data;
 
           iconGrid[icon.index] = {
             ...iconGrid[icon.index],
@@ -53,6 +50,32 @@ export class IconGridConfigService {
             ...iconGrid[foundIndex],
             data: tempIndex,
           };
+          break;
+        }
+        if (foundIndex >= 0 && iconGrid[foundIndex].data.type === 'folder') {
+          console.log('wrzucanie do folderu');
+
+          const tempIndex: IconType = iconGrid[icon.index].data;
+
+          const tempFound: any = iconGrid[foundIndex].data;
+
+          iconGrid[icon.index] = {
+            ...iconGrid[icon.index],
+            data: {
+              type: 'empty',
+            },
+          };
+
+          console.log(tempFound, icon);
+
+          iconGrid[foundIndex] = {
+            ...iconGrid[foundIndex],
+            data: {
+              ...tempFound,
+              icons: [...tempFound.icons, tempIndex],
+            } as any,
+          };
+          break;
         }
         break;
       }
@@ -83,19 +106,16 @@ export class IconGridConfigService {
   }
 
   getBoundingRect(
+    grid: any[],
+    setGrid: Subject<any>,
     index: number,
     element: HTMLDivElement,
   ): void {
-    this.desktopConfigService.iconGrid
-      .pipe(take(1))
-      .subscribe((icon: GridCell[]) => {
-        const rect = element.getBoundingClientRect();
-        const temp = icon;
+    const rect = element.getBoundingClientRect();
 
-        icon[index].topLeft = { x: rect.left, y: rect.top };
-        icon[index].bottomRight = { x: rect.right, y: rect.bottom };
+    grid[index].topLeft = { x: rect.left, y: rect.top };
+    grid[index].bottomRight = { x: rect.right, y: rect.bottom };
 
-        this.desktopConfigService.iconGrid.next(icon);
-      });
+    setGrid.next(grid);
   }
 }
