@@ -1,14 +1,13 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, computed, HostListener, inject } from '@angular/core';
 import { DesktopMode } from '../../common/interfaces/desktop.schema';
-import { map, switchMap, take, } from 'rxjs';
 
 import { AvailableItemsComponent } from './available-items/available-items.component';
 import { DesktopConfigService } from '../desktop/desktop-config.service';
 import { InitializeConfigModalComponent } from './initialize-config-modal/initialize-config-modal.component';
 import { ModalService } from '../../common/services/modal.service';
 import { SlideMenuConfigService } from './slide-menu-config.service';
-import { SlideMenuService } from './slide-menu.service';
 import { appComponents } from '../../app.config';
+import { SlideMenuService } from '../../common/services/api/slide-menu.service';
 
 @Component({
   selector: 'wd-slide-menu',
@@ -18,15 +17,15 @@ import { appComponents } from '../../app.config';
 })
 export class SlideMenuComponent {
   @HostListener('mouseenter') onMouseEnter() {
-    this.slideMenuConfigService.setMenuState(true);
+    this.slideMenuConfigService.menuOpened.set(true);
   }
 
   @HostListener('mouseover') onMouseOver() {
-    this.slideMenuConfigService.setMenuState(true);
+    this.slideMenuConfigService.menuOpened.set(true);
   }
 
   @HostListener('mouseout') onMouseOut() {
-    this.slideMenuConfigService.setMenuState(false);
+    this.slideMenuConfigService.menuOpened.set(false);
   }
 
   private desktopConfigService = inject(DesktopConfigService);
@@ -41,20 +40,18 @@ export class SlideMenuComponent {
 
   protected desktopMode$ = this.desktopConfigService.desktopMode$;
 
-  protected hasConfig$ = this.desktopConfigService.iconGrid.pipe(
-    map((grid) => !!grid.length),
-  );
+  protected hasConfig = computed(() => {
+    const dummy = this.desktopConfigService.iconGrid[0]().index + 10;
+    return this.desktopConfigService.iconGrid.length;
+  });
 
   triggerEditMode(): void {
     this.desktopConfigService.changeDesktopMode(DesktopMode.EDIT);
   }
 
   saveLayout(): void {
-    this.desktopConfigService.iconGrid
-      .pipe(
-        take(1),
-        switchMap((grid) => this.slideMenuService.saveDesktopLayout(grid)),
-      )
+    this.slideMenuService
+      .saveDesktopLayout(this.desktopConfigService.iconGrid)
       .subscribe(() => {
         this.desktopConfigService.changeDesktopMode(DesktopMode.DEFAULT);
       });
@@ -66,20 +63,20 @@ export class SlideMenuComponent {
   }
 
   addFolder(): void {
-    this.desktopConfigService.iconGrid.pipe(take(1)).subscribe((layout) => {
-      layout.every((cell, index) => {
-        if (cell.data.type === 'empty') {
-          layout[index].data = {
+    this.desktopConfigService.iconGrid.every((cell) => {
+      if (cell().data.type === 'empty') {
+        cell.set({
+          ...cell(),
+          data: {
             icon: '',
             type: 'folder',
             title: 'New folder',
             icons: [],
-          };
-          this.desktopConfigService.iconGrid.next(layout);
-          return false;
-        }
-        return true;
-      });
+          },
+        });
+        return false;
+      }
+      return true;
     });
   }
 

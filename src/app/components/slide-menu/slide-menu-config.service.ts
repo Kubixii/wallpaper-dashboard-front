@@ -1,19 +1,8 @@
-import { ReplaySubject, delay, of, startWith, switchMap } from 'rxjs';
-
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SlideMenuConfigService {
-  private menuOpened = new ReplaySubject<boolean>(1);
-
-  menuOpened$ = this.menuOpened.pipe(
-    startWith(false),
-    switchMap((state) => of(state).pipe(delay(state ? 30 : 0))),
-  );
-
-  setMenuState(state: boolean): void {
-    this.menuOpened.next(state);
-  }
+  menuOpened = signal<boolean>(false);
 }

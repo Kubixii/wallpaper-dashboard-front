@@ -3,17 +3,15 @@
   class="drag-wrapper"
   [ngClass]="{ 'edit-mode': desktopMode === desktopModeEnum.EDIT }"
 >
-  @for (desktop of instancesHelperArr; track $index) {
-    @let index = $index * iconsPerInstance;
+  @for (desktop of desktopsAmountArr; track $index) {
+    @let desktopsMetadata = desktopConfigService.desktopsMetadata();
+    @let iconGrid = desktopConfigService.iconGrid;
+    @let index = $index * desktopsMetadata.iconsPerInstance;
     <wd-icon-grid
       [iconGrid]="
-        desktops.desktopIcons | slice: index : index + iconsPerInstance
+        iconGrid | slice: index : index + desktopsMetadata.iconsPerInstance
       "
-      [baseCellWidth]="baseWidth"
-      [baseCellHeight]="baseHeight"
-      [cellSizeMultiplier]="cellSizeMultiplier"
       [desktopIndex]="$index"
-      [iconsPerInstance]="iconsPerInstance"
     />
   } @empty {
     <div class="no-instance-defined">

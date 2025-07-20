@@ -1,5 +1,5 @@
 <div class="tool-buttons">
-  @if (hasConfig$ | async) {
+  @if (hasConfig()) {
     <button (click)="triggerEditMode()">Edytuj</button>
     @if ((desktopMode$ | async) === DesktopMode.EDIT) {
       <button (click)="saveLayout()">Zapisz</button>

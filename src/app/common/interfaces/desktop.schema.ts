@@ -1,3 +1,6 @@
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { Signal, WritableSignal } from '@angular/core';
+
 export interface GridCell<T extends IconTypesUnion = any> {
   id: string;
   index: number;
@@ -30,7 +33,7 @@ interface Icon extends IconCommon {
 
 interface Folder extends IconCommon {
   type: 'folder';
-  icons: Icon[];
+  icons: GridCell[];
 }
 
 interface Empty {
@@ -38,7 +41,7 @@ interface Empty {
 }
 
 export type Desktop = {
-  desktopIcons: GridCell[];
+  desktopIcons: Signal<GridCell>[];
   desktopInstancesAmount: number;
   cellBaseWidth: number;
   cellBaseHeight: number;
@@ -48,4 +51,17 @@ export type Desktop = {
 export enum DesktopMode {
   DEFAULT = 'default',
   EDIT = 'edit',
+}
+
+export type DragOrigin = 'desktop' | 'sidebar' | 'folder';
+
+export interface DragEvent {
+  draggedElement: WritableSignal<GridCell<any>>;
+  releaseData: CdkDragDrop<any, any, any>;
+  dragOrigin: DragOrigin;
+}
+
+export interface BoundingRect {
+  topLeft: { x: number; y: number };
+  bottomRight: { x: number; y: number };
 }

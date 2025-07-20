@@ -17,4 +17,4 @@ export const ENDPOINTS = Object.assign(
       [endpoint]: `${BASE_PATH}${_ENDPOINTS[endpoint]}`,
     }),
   ),
-);
+) as Record<EndpointsType, string>;

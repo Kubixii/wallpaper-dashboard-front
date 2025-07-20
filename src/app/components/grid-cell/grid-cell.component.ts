@@ -1,10 +1,15 @@
 import {
+  AfterViewInit,
   Component,
+  ElementRef,
   HostBinding,
+  OnDestroy,
   OnInit,
+  WritableSignal,
   computed,
   inject,
   input,
+  viewChild,
 } from '@angular/core';
 import { DesktopMode, GridCell } from '../../common/interfaces/desktop.schema';
 
@@ -12,6 +17,9 @@ import { GridCellFolderComponent } from './grid-cell-folder/grid-cell-folder.com
 import { GridCellIconComponent } from './grid-cell-icon/grid-cell-icon.component';
 import { IconGridConfigService } from '../icon-grid/icon-grid-config.service';
 import { appComponents } from '../../app.config';
+import { DesktopConfigService } from '../desktop/desktop-config.service';
+import { GridCellConfigService } from './grid-cell-config.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'wd-grid-cell',
@@ -19,30 +27,28 @@ import { appComponents } from '../../app.config';
   templateUrl: './grid-cell.component.html',
   styleUrl: './grid-cell.component.scss',
 })
-export class GridCellComponent implements OnInit {
+export class GridCellComponent implements OnInit, AfterViewInit, OnDestroy {
   @HostBinding('style.height.px') height: number;
 
   @HostBinding('style.width.px') width: number;
 
-  private iconGridConfig = inject(IconGridConfigService);
+  private iconGridConfigService = inject(IconGridConfigService);
 
-  icon = input.required<GridCell<any>>();
+  private desktopConfigService = inject(DesktopConfigService);
 
-  cellType = input.required<'desktop' | 'sidebar'>();
+  private gridCellConfigService = inject(GridCellConfigService);
 
-  index = input.required<number>();
+  private boundingBox = viewChild<ElementRef<HTMLDivElement>>('boundingBox');
+
+  private sub = new Subscription();
+
+  cellItem = input.required<WritableSignal<GridCell<any>>>();
 
   desktopIndex = input<number>();
 
-  baseCellWidth = input.required<number>();
-
-  baseCellHeight = input.required<number>();
-
-  cellSizeMultiplier = input.required<number>();
-
   desktopMode = input<DesktopMode>();
 
-  protected isDragging$ = this.iconGridConfig.isDragging$;
+  protected isDragging$ = this.iconGridConfigService.isDragging$;
 
   protected readonly desktopModeEnum = DesktopMode;
 
@@ -57,7 +63,34 @@ export class GridCellComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.height = this.baseCellHeight() * this.cellSizeMultiplier();
-    this.width = this.baseCellWidth() * this.cellSizeMultiplier();
+    const metadata = this.desktopConfigService.desktopsMetadata();
+    this.height = metadata.height * metadata.multiplier;
+    this.width = metadata.width * metadata.multiplier;
+
+    this.sub.add(
+      this.gridCellConfigService.dragEventSubject?.subscribe((data) => {
+        this.gridCellConfigService.checkBoundariesAndPlaceItem(
+          data,
+          this.cellItem(),
+        );
+      }),
+    );
+  }
+
+  ngAfterViewInit(): void {
+    this.iconGridConfigService.recalculateBounds.subscribe(() => {
+      setTimeout(() => {
+        this.cellItem().set({
+          ...this.cellItem()(),
+          ...this.gridCellConfigService.getBoundingRect(
+            this.boundingBox()?.nativeElement,
+          ),
+        });
+      }, 0);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.sub.unsubscribe();
   }
 }

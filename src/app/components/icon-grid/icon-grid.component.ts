@@ -1,21 +1,16 @@
 import {
-  AfterViewInit,
   Component,
   HostBinding,
   OnInit,
+  WritableSignal,
+  effect,
   inject,
   input,
 } from '@angular/core';
-import {
-  BehaviorSubject,
-  ReplaySubject,
-  combineLatest,
-  map,
-  startWith,
-  take,
-} from 'rxjs';
+import { BehaviorSubject, ReplaySubject, map, startWith } from 'rxjs';
 import {
   CdkDrag,
+  CdkDragDrop,
   CdkDragPreview,
   CdkDropList,
   Point,
@@ -25,8 +20,9 @@ import { DesktopMode, GridCell } from '../../common/interfaces/desktop.schema';
 import { DesktopConfigService } from '../desktop/desktop-config.service';
 import { GridCellComponent } from '../grid-cell/grid-cell.component';
 import { IconGridConfigService } from './icon-grid-config.service';
-import { SlideMenuConfigService } from '../slide-menu/slide-menu-config.service';
 import { appComponents } from '../../app.config';
+import { GridCellConfigService } from '../grid-cell/grid-cell-config.service';
+import { SlideMenuConfigService } from '../slide-menu/slide-menu-config.service';
 
 @Component({
   selector: 'wd-icon-grid',
@@ -41,34 +37,26 @@ import { appComponents } from '../../app.config';
   templateUrl: './icon-grid.component.html',
   styleUrl: './icon-grid.component.scss',
 })
-export class IconGridComponent implements OnInit, AfterViewInit {
+export class IconGridComponent implements OnInit {
   @HostBinding('style.gridTemplateRows') templateRows: string;
 
   @HostBinding('style.gridTemplateColumns') templateColumns: string;
 
-  iconGrid = input<GridCell[]>();
+  iconGrid = input<WritableSignal<GridCell>[]>();
 
   desktopIndex = input.required<number>();
 
-  iconsPerInstance = input.required<number>();
-
-  baseCellWidth = input.required<number>();
-
-  baseCellHeight = input.required<number>();
-
-  cellSizeMultiplier = input.required<number>();
-
-  private snapToGrid = new ReplaySubject<void>(1);
+  private gridCellConfigService = inject(GridCellConfigService);
 
   private iconGridConfigService = inject(IconGridConfigService);
 
-  private slideMenuConfigService = inject(SlideMenuConfigService);
+  private snapToGrid = new ReplaySubject<void>(1);
 
-  private desktopConfigService = inject(DesktopConfigService);
+  protected slideMenuConfigService = inject(SlideMenuConfigService);
+
+  protected desktopConfigService = inject(DesktopConfigService);
 
   protected isDragging = this.iconGridConfigService.isDragging$;
-
-  protected desktopMode$ = this.desktopConfigService.desktopMode$;
 
   protected desktopModeEnum = DesktopMode;
 
@@ -79,66 +67,34 @@ export class IconGridComponent implements OnInit, AfterViewInit {
 
   protected initialLoading$ = new BehaviorSubject<boolean>(true);
 
-  ngOnInit(): void {
-    this.templateRows = `repeat(auto-fill, ${this.baseCellHeight() * this.cellSizeMultiplier()}px)`;
-    this.templateColumns = `repeat(auto-fill, ${this.baseCellWidth() * this.cellSizeMultiplier()}px)`;
-  }
-
-  ngAfterViewInit(): void {
-    const currIndex = this.desktopIndex() * this.iconsPerInstance();
-
-    this.iconGridConfigService.recalculateBounds.subscribe(() => {
-      const icons = (
-        Array.from(
-          document.getElementsByClassName('bounding-box'),
-        ) as HTMLDivElement[]
-      ).slice(currIndex, currIndex + this.iconsPerInstance());
-
-      icons.map((cell: HTMLDivElement, index) => {
-        this.desktopConfigService.iconGrid
-          .pipe(take(1))
-          .subscribe((icon: GridCell[]) => {
-            this.iconGridConfigService.getBoundingRect(
-              icon,
-              this.desktopConfigService.iconGrid,
-              currIndex + index,
-              cell,
-            );
-          });
-      });
+  constructor() {
+    effect(() => {
+      document.documentElement.style.setProperty(
+        '--destroy-icon',
+        this.slideMenuConfigService.menuOpened() ? 'flex' : 'none',
+      );
     });
   }
 
-  checkBoundariesAndPlaceItem(
-    data: {
-      source: CdkDrag;
-      event: MouseEvent | TouchEvent;
-    },
-    icon: GridCell,
+  ngOnInit(): void {
+    const metadata = this.desktopConfigService.desktopsMetadata();
+    this.templateRows = `repeat(auto-fill, ${metadata.height * metadata.multiplier}px)`;
+    this.templateColumns = `repeat(auto-fill, ${metadata.width * metadata.multiplier}px)`;
+  }
+
+  dragStarted(): void {
+    this.isDragging.next(true);
+  }
+
+  dragDropped(
+    icon: WritableSignal<GridCell<any>>,
+    dropData: CdkDragDrop<any, any, any>,
   ): void {
-    combineLatest([
-      this.desktopConfigService.iconGrid,
-      this.slideMenuConfigService.menuOpened$,
-    ])
-      .pipe(take(1))
-      .subscribe(([iconGrid, menuState]) => {
-        if (!menuState) {
-          this.iconGridConfigService.placeOnDesktop(
-            iconGrid,
-            this.snapToGrid,
-            icon,
-            data,
-            'swap',
-          );
-        } else {
-          this.iconGridConfigService.placeOnDesktop(
-            iconGrid,
-            this.snapToGrid,
-            icon,
-            data,
-            'delete',
-          );
-        }
-      });
+    this.isDragging.next(false);
+    this.gridCellConfigService.dragEventSubject.next({
+      draggedElement: icon,
+      releaseData: dropData,
+      dragOrigin: 'desktop',
+    });
   }
 }

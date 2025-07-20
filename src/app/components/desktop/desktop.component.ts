@@ -1,12 +1,16 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { Desktop, DesktopMode } from '../../common/interfaces/desktop.schema';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import {
+  Desktop,
+  DesktopMode,
+  GridCell,
+} from '../../common/interfaces/desktop.schema';
 import { ReplaySubject, startWith, switchMap, take } from 'rxjs';
 
 import { DesktopConfigService } from './desktop-config.service';
-import { DesktopService } from './desktop.service';
 import { IconGridComponent } from '../icon-grid/icon-grid.component';
 import { IconGridConfigService } from '../icon-grid/icon-grid-config.service';
 import { appComponents } from '../../app.config';
+import { DesktopService } from '../../common/services/api/desktop.service';
 
 @Component({
   selector: 'wd-desktop',
@@ -18,9 +22,9 @@ import { appComponents } from '../../app.config';
 export class DesktopComponent implements OnInit {
   private desktopService = inject(DesktopService);
 
-  private desktopConfigService = inject(DesktopConfigService);
-
   private iconGridConfigService = inject(IconGridConfigService);
+
+  protected desktopConfigService = inject(DesktopConfigService);
 
   protected desktopMode$ = this.desktopConfigService.desktopMode$;
 
@@ -30,15 +34,7 @@ export class DesktopComponent implements OnInit {
 
   protected desktopModeEnum = DesktopMode;
 
-  protected iconsPerInstance: number;
-
-  protected instancesHelperArr: number[];
-
-  protected baseWidth = 25;
-
-  protected baseHeight = 10;
-
-  protected cellSizeMultiplier = 1;
+  protected desktopsAmountArr: number[];
 
   ngOnInit(): void {
     this.desktopConfigService.requestDesktop
@@ -48,30 +44,25 @@ export class DesktopComponent implements OnInit {
       )
       .subscribe((desktops) => {
         if (desktops.desktopInstancesAmount) {
-          this.instancesHelperArr = new Array(
+          this.desktopsAmountArr = new Array(
             desktops.desktopInstancesAmount,
           ).fill(0);
 
-          this.baseWidth = desktops.cellBaseWidth;
-          this.baseHeight = desktops.cellBaseHeight;
+          this.desktopConfigService.desktopsMetadata.set({
+            width: desktops.cellBaseWidth,
+            height: desktops.cellBaseHeight,
+            multiplier: desktops.cellSizeMultiplier,
+            iconsPerInstance:
+              desktops.desktopIcons.length / desktops.desktopInstancesAmount,
+          });
 
-          this.cellSizeMultiplier = desktops.cellSizeMultiplier;
-
-          this.desktopConfigService.iconSize = {
-            width: this.baseWidth,
-            height: this.baseHeight,
-            multiplier: this.cellSizeMultiplier,
-          };
-
-          this.iconsPerInstance =
-            desktops.desktopIcons.length / desktops.desktopInstancesAmount;
-          this.desktops = desktops;
-
-          this.desktopConfigService.iconGrid.next(desktops.desktopIcons);
+          this.desktopConfigService.iconGrid = desktops.desktopIcons.map(
+            (icon) => signal<GridCell>(icon),
+          );
 
           this.iconGridConfigService.recalculateBounds.next();
         } else {
-          this.desktopConfigService.iconGrid.next([]);
+          this.desktopConfigService.iconGrid = [];
         }
       });
   }

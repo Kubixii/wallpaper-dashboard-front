@@ -1,5 +1,5 @@
 @let isClosing = isClosing$ | async;
-@let isEdit = isEdit$ | async;
+@let desktopMode = desktopMode$ | async;
 @let isFolderNameEdit = isFolderNameEdit$ | async;
 <div
   class="folder-window"
@@ -7,7 +7,23 @@
     'scale-folder-enter': !isClosing,
     'scale-folder-leave': isClosing,
   }"
-></div>
+>
+  <div class="cell-wrapper">
+    @for (icon of parsedIcons().data.icons; track $index) {
+      <wd-grid-cell-icon
+        [cellItem]="icon"
+        class="cell"
+        cdkDrag
+        [cdkDragDisabled]="desktopMode === desktopModeEnum.DEFAULT"
+        [ngStyle]="{
+          'height.px': cellHeight,
+          'width.px': cellWidth,
+        }"
+      />
+    }
+  </div>
+</div>
+
 <div
   class="folder-title"
   [ngClass]="{
@@ -19,16 +35,16 @@
     #name
     [ngClass]="{ editable: isFolderNameEdit }"
     [attr.contenteditable]="isFolderNameEdit"
-    [attr.tooltip]="context.icon.data.title"
+    [attr.tooltip]="context.icon().data.title"
   >
-    {{ context.icon.data.title }}
+    {{ context.icon().data.title }}
   </span>
-  @if (isEdit === desktopMode.EDIT && !isFolderNameEdit) {
+  @if (desktopMode === desktopModeEnum.EDIT && !isFolderNameEdit) {
     <button wdButton class="wd-button-icon edit-button" (click)="editName()">
       <img [src]="IMAGES.EDIT" />
     </button>
   }
-  @if (isEdit === desktopMode.EDIT && isFolderNameEdit) {
+  @if (desktopMode === desktopModeEnum.EDIT && isFolderNameEdit) {
     <button
       wdButton
       class="wd-button-icon edit-button"
