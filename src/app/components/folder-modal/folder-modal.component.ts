@@ -1,31 +1,33 @@
-import { BehaviorSubject, ReplaySubject, take } from 'rxjs';
+import { BehaviorSubject, take } from 'rxjs';
 import {
-  ChangeDetectionStrategy,
+  AfterViewInit,
   Component,
   HostBinding,
   OnInit,
+  WritableSignal,
   inject,
+  signal,
 } from '@angular/core';
-import {
-  MODAL_CONTEXT,
-  MODAL_INSTANCE,
-} from '../../common/components/portal/portal.provider';
+import { MODAL_INSTANCE } from '../../common/components/portal/portal.provider';
 
 import { DesktopConfigService } from '../desktop/desktop-config.service';
 import { DesktopMode, GridCell } from '../../common/interfaces/desktop.schema';
 import { appComponents } from '../../app.config';
 import { translateFolder } from '../../common/animations/open-folder';
 import { IMAGES } from '../../common/constants/images';
+import { GridCellIconComponent } from '../grid-cell/grid-cell-icon/grid-cell-icon.component';
+import { MODAL_CONTEXT } from '../../common/components/portal/portal-context.provider';
+import { CdkDrag } from '@angular/cdk/drag-drop';
+import { GridCellConfigService } from '../grid-cell/grid-cell-config.service';
 
 @Component({
   selector: 'wd-folder-modal',
-  imports: [...appComponents],
+  imports: [...appComponents, GridCellIconComponent, CdkDrag],
   templateUrl: './folder-modal.component.html',
   styleUrl: './folder-modal.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [translateFolder],
 })
-export class FolderModalComponent implements OnInit {
+export class FolderModalComponent implements OnInit, AfterViewInit {
   @HostBinding('style.left.px') left: number;
 
   @HostBinding('style.top.px') top: number;
@@ -44,65 +46,111 @@ export class FolderModalComponent implements OnInit {
     },
   };
 
+  private gridCellConfigService = inject(GridCellConfigService);
+
   private desktopConfigService = inject(DesktopConfigService);
 
   instance = inject(MODAL_INSTANCE);
 
-  context = inject<{ icon: GridCell<'folder'>; desktopIndex: number }>(
-    MODAL_CONTEXT,
-  );
+  context = inject<{
+    icon: WritableSignal<GridCell<'folder'>>;
+    desktopIndex: number;
+  }>(MODAL_CONTEXT);
 
-  protected readonly desktopMode = DesktopMode;
+  protected cellHeight: number;
+
+  protected cellWidth: number;
+
+  protected readonly desktopModeEnum = DesktopMode;
 
   protected readonly IMAGES = IMAGES;
 
   protected isClosing$ = new BehaviorSubject<boolean>(false);
 
-  protected isEdit$ = this.desktopConfigService.desktopMode$;
+  protected desktopMode$ = this.desktopConfigService.desktopMode$;
 
   protected isFolderNameEdit$ = new BehaviorSubject<boolean>(false);
+
+  protected parsedIcons: any = signal({
+    ...this.context.icon(),
+    data: {
+      ...this.context.icon().data,
+      icons: this.context.icon().data.icons.map((icon, index) =>
+        signal({
+          id: `${index}`,
+          index: index,
+          data: icon,
+          bottomRight: {
+            x: 0,
+            y: 0,
+          },
+          topLeft: { x: 0, y: 0 },
+        }),
+      ),
+    },
+  });
 
   ngOnInit(): void {
     this.getFolderSize();
     this.getOffset();
+
+    const metadata = this.desktopConfigService.desktopsMetadata();
+    this.cellHeight = metadata.height * metadata.multiplier;
+    this.cellWidth = metadata.width * metadata.multiplier;
 
     this.instance.onClose.pipe(take(1)).subscribe(() => {
       this.isClosing$.next(true);
     });
   }
 
+  ngAfterViewInit(): void {
+    const elements = document.getElementsByClassName('cell');
+
+    setTimeout(() => {
+      Array.from(elements).forEach((element, index) => {
+        this.parsedIcons().data.icons[index].set({
+          ...this.parsedIcons().data.icons[index](),
+          ...this.gridCellConfigService.getBoundingRect(
+            element as HTMLDivElement,
+          ),
+        });
+      });
+    }, 0);
+  }
+
   getFolderSize(): void {
-    const { iconSize } = this.desktopConfigService;
-    this.width = 4 * iconSize.width * iconSize.multiplier + 5 * 8;
-    this.height = 4 * iconSize.height * iconSize.multiplier + 5 * 8;
+    const metadata = this.desktopConfigService.desktopsMetadata();
+    this.width = 4 * metadata.width * metadata.multiplier + 5 * 8;
+    this.height = 4 * metadata.height * metadata.multiplier + 5 * 8;
   }
 
   getOffset(): void {
-    const { topLeft } = this.context.icon;
-    const { iconSize } = this.desktopConfigService;
+    const { topLeft } = this.context.icon();
+    const metadata = this.desktopConfigService.desktopsMetadata();
 
     this.left =
-      topLeft.x + iconSize.width * iconSize.multiplier * 0.5 - this.width / 2;
+      topLeft.x + metadata.width * metadata.multiplier * 0.5 - this.width / 2;
     this.top =
-      topLeft.y + iconSize.height * iconSize.multiplier * 0.5 - this.height / 2;
+      topLeft.y + metadata.height * metadata.multiplier * 0.5 - this.height / 2;
 
     const translate = { X: 0, Y: 0 };
 
-    if (this.left - this.width < this.context.desktopIndex * 1920)
-      translate.X = this.context.desktopIndex * 1920 - this.left + 8;
+    if (this.left < this.context.desktopIndex * 1920) {
+      translate.X = this.context.desktopIndex * 1920 - this.left + 16;
+    }
 
     if (this.left + this.width > (this.context.desktopIndex + 1) * 1920)
       translate.X = -(
         this.left +
         this.width -
         (this.context.desktopIndex + 1) * 1920 +
-        8
+        16
       );
 
-    if (this.top < 0) translate.Y = this.top * -1 + 8;
+    if (this.top < 0) translate.Y = this.top * -1 + 16;
 
     if (this.top + this.height > 1030)
-      translate.Y = -(this.top + this.height - 1030 + 8);
+      translate.Y = -(this.top + this.height - 1030 + 56);
 
     this.transform = `translate(${Math.floor(translate.X)}px,${Math.floor(translate.Y)}px)`;
 
@@ -118,14 +166,12 @@ export class FolderModalComponent implements OnInit {
   }
 
   saveName(newName: string): void {
-    this.desktopConfigService.iconGrid.pipe(take(1)).subscribe((grid) => {
-      const cell = grid.find((icon) => icon.index === this.context.icon.index);
-
-      if (cell) {
-        (grid[cell.index] as GridCell<'folder'>).data.title = newName;
-      }
-
-      this.desktopConfigService.iconGrid.next(grid);
+    this.context.icon.set({
+      ...this.context.icon(),
+      data: {
+        ...this.context.icon().data,
+        title: newName,
+      },
     });
 
     this.isFolderNameEdit$.next(false);

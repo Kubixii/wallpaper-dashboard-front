@@ -6,9 +6,9 @@ import {
   createComponent,
 } from '@angular/core';
 
-import { MODAL_CONTEXT } from './portal.provider';
 import { PortalConfig } from './portal.schema';
 import { app } from '../../../../main';
+import { MODAL_CONTEXT } from './portal-context.provider';
 
 @Injectable({ providedIn: 'root' })
 export class PortalService {

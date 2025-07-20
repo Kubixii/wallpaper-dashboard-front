@@ -1,3 +1,7 @@
+:root {
+  --destroy-icon: block;
+}
+
 :host {
   z-index: 2;
   display: grid;
@@ -9,11 +13,6 @@
   margin-bottom: 48px;
 }
 
-.drag-preview {
-  z-index: 10;
-  position: absolute;
-}
-
 ::ng-deep {
   .cdk-drag-preview {
     overflow: hidden;
@@ -21,5 +20,19 @@
     background-color: #e1e1e15e;
     backdrop-filter: blur(4px);
     box-shadow: 0 0 1px 1px #8b8b8b;
+
+    &::after {
+      display: var(--destroy-icon);
+      position: absolute;
+      justify-content: center;
+      align-items: center;
+      content: url("http://localhost:4200/assets/public/trash.svg");
+      background-repeat: no-repeat;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #ff000099;
+    }
   }
 }

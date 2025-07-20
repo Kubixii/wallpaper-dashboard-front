@@ -1,24 +1,21 @@
-@let desktopMode = desktopMode$ | async;
-@for (icon of iconGrid(); track icon.id) {
+@let desktopMode = desktopConfigService.desktopMode$ | async;
+@for (cellItem of iconGrid(); track cellItem().id) {
   <div cdkDropList>
     <wd-grid-cell
       cdkDrag
-      [ngClass]="{ 'edit-mode': desktopMode === desktopModeEnum.EDIT }"
+      [ngClass]="{
+        'edit-mode': desktopMode === desktopModeEnum.EDIT,
+      }"
       [cdkDragDisabled]="
-        desktopMode === desktopModeEnum.DEFAULT || icon.data.type === 'empty'
+        desktopMode === desktopModeEnum.DEFAULT ||
+        cellItem().data.type === 'empty'
       "
       [cdkDragFreeDragPosition]="(snapToGrid$ | async) ?? { x: 0, y: 0 }"
-      [icon]="icon"
-      [index]="$index + desktopIndex() * iconsPerInstance()"
+      [cellItem]="cellItem"
       [desktopMode]="desktopMode ?? desktopModeEnum.DEFAULT"
-      [cellType]="'desktop'"
       [desktopIndex]="desktopIndex()"
-      [baseCellWidth]="baseCellWidth()"
-      [baseCellHeight]="baseCellHeight()"
-      [cellSizeMultiplier]="cellSizeMultiplier()"
-      (cdkDragReleased)="checkBoundariesAndPlaceItem($event, icon)"
-      (cdkDragStarted)="isDragging.next(true)"
-      (cdkDragDropped)="isDragging.next(false)"
+      (cdkDragStarted)="dragStarted()"
+      (cdkDragDropped)="dragDropped(cellItem, $event)"
     />
   </div>
 }

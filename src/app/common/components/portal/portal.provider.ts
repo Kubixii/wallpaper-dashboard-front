@@ -1,9 +1,9 @@
-import {  Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { InjectionToken, inject } from '@angular/core';
 
 import { PortalService } from './portal.service';
 
-export interface ModalInstance {
+interface ModalInstance {
   resolve: (returnValue?: any) => void;
   reject: (returnValue?: any) => void;
   onClose: Observable<void>;
@@ -28,5 +28,3 @@ export const MODAL_INSTANCE = new InjectionToken<ModalInstance>(
     },
   },
 );
-
-export const MODAL_CONTEXT = new InjectionToken<unknown>('MODAL_CONTEXT');

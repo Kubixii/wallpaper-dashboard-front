@@ -1,9 +1,9 @@
 import {
   Component,
   ElementRef,
-  HostListener,
   inject,
   input,
+  WritableSignal,
 } from '@angular/core';
 import {
   DesktopMode,
@@ -24,7 +24,7 @@ export class GridCellFolderComponent {
 
   private elementRef = inject(ElementRef);
 
-  icon = input.required<GridCell<'folder'>>();
+  cellItem = input.required<WritableSignal<GridCell<'folder'>>>();
 
   desktopIndex = input<number>();
 
@@ -38,9 +38,14 @@ export class GridCellFolderComponent {
     this.modalService
       .open({
         content: FolderModalComponent,
-        context: { icon: this.icon(), desktopIndex: this.desktopIndex() },
+        context: { icon: this.cellItem(), desktopIndex: this.desktopIndex() },
         options: { backdrop: false },
       })
-      .then(() => {});
+      .then(
+        () => {},
+        (err) => {
+          console.log(err);
+        },
+      );
   }
 }

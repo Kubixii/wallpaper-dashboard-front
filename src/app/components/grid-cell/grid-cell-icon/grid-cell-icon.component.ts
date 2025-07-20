@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, WritableSignal } from '@angular/core';
 import {
   DesktopMode,
   GridCell,
@@ -14,13 +14,13 @@ import { appComponents } from '../../../app.config';
   styleUrl: './grid-cell-icon.component.scss',
 })
 export class GridCellIconComponent {
-  icon = input.required<GridCell<'icon'>>();
+  cellItem = input.required<WritableSignal<GridCell<'icon'>>>();
 
   desktopMode = input<DesktopMode>();
 
   protected readonly desktopModeEnum = DesktopMode;
 
   onClick(): void {
-    console.log(this.icon());
+    console.log(this.cellItem());
   }
 }
