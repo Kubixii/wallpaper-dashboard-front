@@ -4,6 +4,12 @@
   height: 100%;
 }
 
+.has-hover:hover {
+  background-color: rgba(47, 47, 47, 0.8);
+  box-shadow: 0 0 1px 1px rgba(124, 124, 124, 0.9);
+  cursor: pointer;
+}
+
 .icon {
   display: flex;
   height: 100%;

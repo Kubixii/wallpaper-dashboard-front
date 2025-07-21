@@ -30,8 +30,6 @@ export class GridCellConfigService {
     dragEvent: DragEvent,
     cellItem: WritableSignal<GridCell<any>>,
   ): void {
-    this.slideMenuConfigService.menuOpened;
-
     if (
       dragEvent.releaseData.dropPoint.x > cellItem()?.topLeft?.x - 16 &&
       dragEvent.releaseData.dropPoint.x < cellItem()?.bottomRight?.x + 16 &&
@@ -93,6 +91,96 @@ export class GridCellConfigService {
                 data: { type: 'empty' },
               });
               break;
+            }
+          }
+        }
+      }
+
+      if (dragEvent.dragOrigin === 'folder') {
+        if (
+          !(
+            dragEvent.releaseData.dropPoint.x >
+              dragEvent.params!['folderBounds']?.topLeft?.x - 16 &&
+            dragEvent.releaseData.dropPoint.x <
+              dragEvent.params!['folderBounds']?.bottomRight?.x + 16 &&
+            dragEvent.releaseData.dropPoint.y >
+              dragEvent.params!['folderBounds']?.topLeft?.y - 16 &&
+            dragEvent.releaseData.dropPoint.y <
+              dragEvent.params!['folderBounds']?.bottomRight?.y + 16
+          )
+        ) {
+          if (this.slideMenuConfigService.menuOpened())
+            dragEvent.draggedElement.set({
+              ...dragEvent.draggedElement(),
+              data: { type: 'empty' },
+            });
+          else {
+            switch (cellItem().data.type) {
+              case 'empty': {
+                cellItem.set({
+                  ...cellItem(),
+                  data: dragEvent.draggedElement().data,
+                });
+
+                dragEvent.params!['folderElement'].set({
+                  ...dragEvent.params!['folderElement'](),
+                  data: {
+                    ...dragEvent.params!['folderElement']().data,
+                    icons: dragEvent
+                      .params!['folderElement']()
+                      .data.icons.map((icon: any, index: number) => {
+                        if (index === dragEvent.draggedElement().index) {
+                          return null;
+                        }
+                        return icon;
+                      })
+                      .filter(Boolean),
+                  },
+                });
+
+                dragEvent.params!['dropSuccessful'].next(true);
+                break;
+              }
+              case 'folder': {
+                const cellItemTyped: GridCell<'folder'> = cellItem();
+
+                if (
+                  cellItem().id === dragEvent.draggedElement().id ||
+                  dragEvent.draggedElement().data.type === 'folder'
+                ) {
+                  break;
+                }
+
+                cellItem.set({
+                  ...cellItemTyped,
+                  data: {
+                    ...cellItemTyped.data,
+                    icons: [
+                      ...cellItemTyped.data.icons,
+                      dragEvent.draggedElement().data as any,
+                    ],
+                  },
+                });
+
+                dragEvent.params!['folderElement'].set({
+                  ...dragEvent.params!['folderElement'](),
+                  data: {
+                    ...dragEvent.params!['folderElement']().data,
+                    icons: dragEvent
+                      .params!['folderElement']()
+                      .data.icons.map((icon: any, index: number) => {
+                        if (index === dragEvent.draggedElement().index) {
+                          return null;
+                        }
+                        return icon;
+                      })
+                      .filter(Boolean),
+                  },
+                });
+
+                dragEvent.params!['dropSuccessful'].next(true);
+                break;
+              }
             }
           }
         }

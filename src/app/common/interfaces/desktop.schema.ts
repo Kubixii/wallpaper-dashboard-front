@@ -59,6 +59,7 @@ export interface DragEvent {
   draggedElement: WritableSignal<GridCell<any>>;
   releaseData: CdkDragDrop<any, any, any>;
   dragOrigin: DragOrigin;
+  params?: Record<string, any>;
 }
 
 export interface BoundingRect {

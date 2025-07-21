@@ -18,6 +18,8 @@ export class GridCellIconComponent {
 
   desktopMode = input<DesktopMode>();
 
+  isInFolder = input<boolean>(false);
+
   protected readonly desktopModeEnum = DesktopMode;
 
   onClick(): void {

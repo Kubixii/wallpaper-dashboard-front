@@ -1,7 +1,9 @@
 @let iconData = cellItem()();
+
 <div
   wdDoubleClick
   class="icon"
+  [ngClass]="{ 'has-hover': isInFolder() }"
   (onDoubleClick)="
     iconData.id && desktopMode() === desktopModeEnum.DEFAULT ? onClick() : null
   "

@@ -1,7 +1,9 @@
 @let isClosing = isClosing$ | async;
-@let desktopMode = desktopMode$ | async;
+@let desktopMode = (desktopMode$ | async) ?? desktopModeEnum.DEFAULT;
 @let isFolderNameEdit = isFolderNameEdit$ | async;
 <div
+  cdkDropList
+  #folderWindow
   class="folder-window"
   [ngClass]="{
     'scale-folder-enter': !isClosing,
@@ -14,11 +16,15 @@
         [cellItem]="icon"
         class="cell"
         cdkDrag
+        [desktopMode]="desktopMode"
         [cdkDragDisabled]="desktopMode === desktopModeEnum.DEFAULT"
+        [isInFolder]="true"
         [ngStyle]="{
           'height.px': cellHeight,
           'width.px': cellWidth,
         }"
+        (cdkDragStarted)="dragStarted()"
+        (cdkDragDropped)="dragDropped(icon, $event)"
       />
     }
   </div>

@@ -1,12 +1,15 @@
-import { BehaviorSubject, take } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription, take } from 'rxjs';
 import {
   AfterViewInit,
   Component,
+  ElementRef,
   HostBinding,
+  OnDestroy,
   OnInit,
   WritableSignal,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { MODAL_INSTANCE } from '../../common/components/portal/portal.provider';
 
@@ -17,17 +20,29 @@ import { translateFolder } from '../../common/animations/open-folder';
 import { IMAGES } from '../../common/constants/images';
 import { GridCellIconComponent } from '../grid-cell/grid-cell-icon/grid-cell-icon.component';
 import { MODAL_CONTEXT } from '../../common/components/portal/portal-context.provider';
-import { CdkDrag } from '@angular/cdk/drag-drop';
+import {
+  CdkDrag,
+  CdkDragDrop,
+  CdkDragPreview,
+  CdkDropList,
+} from '@angular/cdk/drag-drop';
 import { GridCellConfigService } from '../grid-cell/grid-cell-config.service';
+import { IconGridConfigService } from '../icon-grid/icon-grid-config.service';
 
 @Component({
   selector: 'wd-folder-modal',
-  imports: [...appComponents, GridCellIconComponent, CdkDrag],
+  imports: [
+    ...appComponents,
+    GridCellIconComponent,
+    CdkDrag,
+    CdkDragPreview,
+    CdkDropList,
+  ],
   templateUrl: './folder-modal.component.html',
   styleUrl: './folder-modal.component.scss',
   animations: [translateFolder],
 })
-export class FolderModalComponent implements OnInit, AfterViewInit {
+export class FolderModalComponent implements OnInit, AfterViewInit, OnDestroy {
   @HostBinding('style.left.px') left: number;
 
   @HostBinding('style.top.px') top: number;
@@ -46,9 +61,19 @@ export class FolderModalComponent implements OnInit, AfterViewInit {
     },
   };
 
+  folderWindow = viewChild<ElementRef<HTMLDivElement>>('folderWindow');
+
   private gridCellConfigService = inject(GridCellConfigService);
 
   private desktopConfigService = inject(DesktopConfigService);
+
+  private iconGridConfigService = inject(IconGridConfigService);
+
+  private folderBounds = {};
+
+  private dropSuccessful$ = new Subject<boolean>();
+
+  private sub: Subscription;
 
   instance = inject(MODAL_INSTANCE);
 
@@ -64,6 +89,8 @@ export class FolderModalComponent implements OnInit, AfterViewInit {
   protected readonly desktopModeEnum = DesktopMode;
 
   protected readonly IMAGES = IMAGES;
+
+  protected isDragging = this.iconGridConfigService.isDragging$;
 
   protected isClosing$ = new BehaviorSubject<boolean>(false);
 
@@ -101,6 +128,14 @@ export class FolderModalComponent implements OnInit, AfterViewInit {
     this.instance.onClose.pipe(take(1)).subscribe(() => {
       this.isClosing$.next(true);
     });
+
+    this.sub = this.dropSuccessful$.subscribe((successful) => {
+      if (successful) this.instance.resolve();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.sub.unsubscribe();
   }
 
   ngAfterViewInit(): void {
@@ -115,7 +150,33 @@ export class FolderModalComponent implements OnInit, AfterViewInit {
           ),
         });
       });
-    }, 0);
+
+      this.folderBounds = this.gridCellConfigService.getBoundingRect(
+        this.folderWindow()?.nativeElement,
+      );
+    }, 300);
+  }
+
+  dragStarted(): void {
+    this.isDragging.next(true);
+  }
+
+  dragDropped(
+    icon: WritableSignal<GridCell<any>>,
+    dropData: CdkDragDrop<any, any, any>,
+  ): void {
+    this.isDragging.next(false);
+    this.gridCellConfigService.dragEventSubject.next({
+      draggedElement: icon,
+      releaseData: dropData,
+      dragOrigin: 'folder',
+      params: {
+        folderBounds: this.folderBounds,
+        folderIcons: this.parsedIcons().data.icons,
+        folderElement: this.context.icon,
+        dropSuccessful: this.dropSuccessful$,
+      },
+    });
   }
 
   getFolderSize(): void {
