@@ -19,6 +19,20 @@
     flex: 1 0 55%;
     width: 100%;
     position: relative;
+
+    .grid {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      width: 60%;
+
+      img {
+        width: 40%;
+      }
+    }
   }
 
   .folder-name {

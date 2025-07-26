@@ -10,7 +10,7 @@
     'scale-folder-leave': isClosing,
   }"
 >
-  <div class="cell-wrapper">
+  <div class="cell-wrapper" [ngStyle]="{ 'height.px': wrapperHeight() }">
     @for (icon of parsedIcons().data.icons; track $index) {
       <wd-grid-cell-icon
         [cellItem]="icon"
@@ -60,3 +60,18 @@
     </button>
   }
 </div>
+@if (parsedIcons().data.icons.length > 16) {
+  <div
+    class="pager"
+    [ngClass]="{
+      'pager-enter': !isClosing,
+      'pager-leave': isClosing,
+    }"
+  >
+    <wd-folder-modal-pager
+      [cellsAmount]="parsedIcons().data.icons.length"
+      [window]="folderWindow"
+      [height]="height"
+    />
+  </div>
+}

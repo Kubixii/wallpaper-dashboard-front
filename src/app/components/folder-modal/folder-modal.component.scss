@@ -31,6 +31,8 @@
   font-size: 16px;
   padding: 4px;
   max-width: calc(100% - 64px);
+  text-shadow: 0 0 5px black;
+  color: white;
 
   .editable {
     text-overflow: initial;
@@ -78,7 +80,29 @@
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: flex-start;
   gap: 12px;
+  margin: 0 auto;
+}
+
+.cell {
+  overflow: hidden;
+  text-align: center;
+  color: white;
+
+  &:hover {
+    overflow: visible;
+  }
+
+  &:nth-child(16n) {
+    padding-bottom: 4px;
+  }
+}
+
+.pager {
+  position: absolute;
+  right: -48px;
 }
 
 // ANIMATIONS
@@ -96,6 +120,14 @@
 
 .title-leave {
   animation: moveTitleDown 0.1s ease-in forwards;
+}
+
+.pager-enter {
+  animation: mmovePagerRight 0.2s ease-in forwards;
+}
+
+.pager-leave {
+  animation: mmovePagerLeft 0.1s ease-in forwards;
 }
 
 @keyframes scaleFolderUp {
@@ -135,5 +167,23 @@
   }
   100% {
     top: 32px;
+  }
+}
+
+@keyframes mmovePagerRight {
+  0% {
+    right: 32px;
+  }
+  100% {
+    right: -48px;
+  }
+}
+
+@keyframes mmovePagerLeft {
+  0% {
+    right: -48px;
+  }
+  100% {
+    right: 32px;
   }
 }

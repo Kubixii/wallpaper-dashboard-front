@@ -1,0 +1,25 @@
+<wd-modal
+  [i18n]="{
+    title: 'Dodaj plik',
+    cancelButton: 'Anuluj',
+    submitButton: 'Dodaj plik',
+  }"
+  class="modal"
+  (closeModal)="instance.reject()"
+  (submitModal)="submit()"
+>
+  <wd-upload-file (files)="handleFiles($event)" />
+  <div class="form">
+    @for (row of form().value; track $index) {
+      <div class="row">
+        <div class="icon">
+          <img
+            [src]="row.icon.value | getImageUrl"
+            [alt]="row.icon.value?.name"
+          />
+        </div>
+        <wd-text-input [control]="row.name" [label]="'Nazwa'" />
+      </div>
+    }
+  </div>
+</wd-modal>

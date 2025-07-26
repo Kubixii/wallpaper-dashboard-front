@@ -1,5 +1,5 @@
 <div class="icons">
-  @for (cellItem of items; track cellItem().id) {
+  @for (cellItem of items | async; track cellItem().id) {
     <div cdkDropList>
       <wd-grid-cell
         cdkDrag

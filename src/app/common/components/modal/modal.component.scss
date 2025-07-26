@@ -27,6 +27,7 @@
 
     i {
       cursor: pointer;
+
       &::before {
         margin-bottom: 0px;
         content: " ";
@@ -42,6 +43,7 @@
   .content {
     border-bottom: solid #cccccc 1px;
     padding-bottom: 8px;
+    max-width: 100%;
   }
 
   .footer {

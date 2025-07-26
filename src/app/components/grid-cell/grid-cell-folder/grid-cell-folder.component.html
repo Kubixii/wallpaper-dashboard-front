@@ -1,6 +1,18 @@
 @let iconData = cellItem()();
 <div class="folder" (click)="openFolder()">
-  <div class="folder-icon"></div>
+  <div class="folder-icon">
+    @if (iconData.data.icons.length) {
+      @let icons = $any(iconData.data.icons);
+      <div class="grid">
+        <img [src]="icons[0]?.icon" alt="" />
+        <img [src]="icons[1]?.icon" alt="" />
+        <img [src]="icons[2]?.icon" alt="" />
+        <img [src]="icons[3]?.icon" alt="" />
+      </div>
+    } @else {
+      <img [src]="IMAGES.FOLDER" alt="Folder" />
+    }
+  </div>
   <div class="folder-name">
     <p>{{ iconData.data.title }}</p>
   </div>

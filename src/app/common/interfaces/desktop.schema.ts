@@ -33,7 +33,7 @@ interface Icon extends IconCommon {
 
 interface Folder extends IconCommon {
   type: 'folder';
-  icons: GridCell[];
+  icons: GridCell<any>[];
 }
 
 interface Empty {

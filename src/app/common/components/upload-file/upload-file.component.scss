@@ -1,0 +1,25 @@
+:host {
+  border: dashed 5px #2f2f2f;
+  min-height: 100px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  border-radius: 12px;
+  transition: background-color ease-in 0.2s;
+  cursor: pointer;
+
+  &.hover {
+    background-color: #b2b2b2;
+  }
+
+  input {
+    display: none;
+  }
+
+  p,
+  label {
+    pointer-events: none;
+  }
+}

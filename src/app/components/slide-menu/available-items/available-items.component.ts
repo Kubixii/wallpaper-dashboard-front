@@ -5,13 +5,15 @@ import {
   Point,
 } from '@angular/cdk/drag-drop';
 import { Component, inject, signal, WritableSignal } from '@angular/core';
-import { Subject } from 'rxjs';
+import { map, Observable, Subject } from 'rxjs';
 
 import { DragEvent, GridCell } from '../../../common/interfaces/desktop.schema';
 import { GridCellComponent } from '../../grid-cell/grid-cell.component';
 import { IconGridConfigService } from '../../icon-grid/icon-grid-config.service';
 import { appComponents } from '../../../app.config';
 import { GridCellConfigService } from '../../grid-cell/grid-cell-config.service';
+import { AvailableItemsService } from './available-items.service';
+import { BACKEND_BASE_PATH } from '../../../common/constants/images';
 
 @Component({
   selector: 'wd-available-items',
@@ -24,17 +26,25 @@ export class AvailableItemsComponent {
 
   private gridCellConfigService = inject(GridCellConfigService);
 
+  private avliableItemsService = inject(AvailableItemsService);
+
   protected isDragging = this.iconGridConfigService.isDragging$;
 
-  protected items: WritableSignal<GridCell>[] = new Array(10)
-    .fill(0)
-    .map((_, i) =>
-      signal({
-        id: `${Math.random()}`,
-        index: i,
-        data: { icon: '', title: i.toString(), type: 'icon' },
-        bottomRight: { x: 0, y: 0 },
-        topLeft: { x: 0, y: 0 },
+  protected items: Observable<any[]> = this.avliableItemsService
+    .getAvailableItems()
+    .pipe(
+      map((data, i) => {
+        return data.data.map((item: any) =>
+          signal({
+            ...item,
+            data: {
+              ...item.data,
+              icon: `${BACKEND_BASE_PATH}${item.data.icon}`,
+            },
+            bottomRight: { x: 0, y: 0 },
+            topLeft: { x: 0, y: 0 },
+          }),
+        );
       }),
     );
 

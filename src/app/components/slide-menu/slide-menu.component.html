@@ -1,14 +1,37 @@
-<div class="tool-buttons">
-  @if (hasConfig()) {
-    <button (click)="triggerEditMode()">Edytuj</button>
-    @if ((desktopMode$ | async) === DesktopMode.EDIT) {
-      <button (click)="saveLayout()">Zapisz</button>
-      <button (click)="cancelChanges()">Anuluj</button>
-      <wd-available-items />
-
-      <button (click)="addFolder()">Dodaj folder</button>
+@let desktopMode = desktopMode$ | async;
+<div class="sidebar-wrapper">
+  @if (!!desktopConfigService.iconGrid[1]?.()) {
+    @if (desktopMode === DesktopMode.DEFAULT) {
+      <div class="toolbar">
+        <button wdButton class="wd-button-icon" (click)="triggerEditMode()">
+          <img [src]="IMAGES.EDIT" alt="Edit" />
+        </button>
+      </div>
+    }
+    @if (desktopMode === DesktopMode.EDIT) {
+      <div class="toolbar toolbar--edit">
+        <div class="buttons">
+          <button wdButton class="wd-button-icon" (click)="saveLayout()">
+            <img [src]="IMAGES.SAVE" alt="Save" />
+          </button>
+          <button wdButton class="wd-button-icon" (click)="cancelChanges()">
+            <img [src]="IMAGES.CANCEL" alt="Cancel" />
+          </button>
+          <button wdButton class="wd-button-icon" (click)="addFolder()">
+            <img [src]="IMAGES.ADD_FOLDER" alt="Add folder" />
+          </button>
+        </div>
+        <wd-available-items />
+        <div class="buttons">
+          <button wdButton class="wd-button-icon" (click)="openAddFileModal()">
+            <img [src]="IMAGES.ADD_FILE" alt="Add file" />
+          </button>
+        </div>
+      </div>
     }
   } @else {
-    <button (click)="openInitConfig()">Utwórz konfigurację</button>
+    <button wdButton class="wd-button-primary" (click)="openInitConfig()">
+      Utwórz konfigurację
+    </button>
   }
 </div>

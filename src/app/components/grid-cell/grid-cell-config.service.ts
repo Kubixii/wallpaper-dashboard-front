@@ -31,16 +31,17 @@ export class GridCellConfigService {
     cellItem: WritableSignal<GridCell<any>>,
   ): void {
     if (
-      dragEvent.releaseData.dropPoint.x > cellItem()?.topLeft?.x - 16 &&
-      dragEvent.releaseData.dropPoint.x < cellItem()?.bottomRight?.x + 16 &&
-      dragEvent.releaseData.dropPoint.y > cellItem()?.topLeft?.y - 16 &&
-      dragEvent.releaseData.dropPoint.y < cellItem()?.bottomRight?.y + 16
+      dragEvent.releaseData.dropPoint.x > cellItem()?.topLeft?.x - 4 &&
+      dragEvent.releaseData.dropPoint.x < cellItem()?.bottomRight?.x + 4 &&
+      dragEvent.releaseData.dropPoint.y > cellItem()?.topLeft?.y - 4 &&
+      dragEvent.releaseData.dropPoint.y < cellItem()?.bottomRight?.y + 4
     ) {
       if (dragEvent.dragOrigin === 'sidebar') {
-        cellItem.set({
-          ...cellItem(),
-          data: dragEvent.draggedElement().data,
-        });
+        if (cellItem().data.type === 'empty')
+          cellItem.set({
+            ...cellItem(),
+            data: dragEvent.draggedElement().data,
+          });
       }
 
       if (dragEvent.dragOrigin === 'desktop') {

@@ -1,0 +1,13 @@
+<input
+  #fileDrop
+  type="file"
+  id="fileDrop"
+  accept=".png;.jpeg;.jpg"
+  multiple
+  (change)="handleFileDrop($event)"
+/>
+<div class="image">
+  <img [src]="IMAGES.UPLOAD" alt="Upload" />
+</div>
+<p>Przeciągnij ikonkę</p>
+<label for="fileDrop">Lub kliknij by przesłać</label>

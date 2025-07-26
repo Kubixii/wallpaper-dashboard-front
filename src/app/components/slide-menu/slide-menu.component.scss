@@ -8,7 +8,6 @@
   left: -(calc(300px - 8px));
   background-color: transparent;
   padding: 8px 0;
-
   transition:
     left ease-in 0.1s,
     background-color linear 0.1s,
@@ -22,27 +21,28 @@
     background-color: #efefef83;
     backdrop-filter: blur(4px);
   }
-}
 
-.tool-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  align-items: center;
+  .sidebar-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0 8px;
+  }
 
-  button {
-    border: solid #2f2f2f 1px;
-    padding: 8px 16px;
-    width: 60%;
-    border-radius: 8px;
-    cursor: pointer;
+  .toolbar {
+    display: flex;
+    flex-direction: row;
 
-    :hover {
-      background-color: #6b6b6b;
+    &--edit {
+      flex-direction: column;
+      gap: 16px;
     }
+  }
 
-    :active {
-      background-color: #4f4f4f;
-    }
+  .buttons {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    justify-content: center;
   }
 }

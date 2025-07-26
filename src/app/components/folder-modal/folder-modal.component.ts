@@ -4,9 +4,11 @@ import {
   Component,
   ElementRef,
   HostBinding,
+  HostListener,
   OnDestroy,
   OnInit,
   WritableSignal,
+  computed,
   inject,
   signal,
   viewChild,
@@ -28,6 +30,7 @@ import {
 } from '@angular/cdk/drag-drop';
 import { GridCellConfigService } from '../grid-cell/grid-cell-config.service';
 import { IconGridConfigService } from '../icon-grid/icon-grid-config.service';
+import { FolderModalPagerComponent } from './folder-modal-pager/folder-modal-pager.component';
 
 @Component({
   selector: 'wd-folder-modal',
@@ -37,12 +40,18 @@ import { IconGridConfigService } from '../icon-grid/icon-grid-config.service';
     CdkDrag,
     CdkDragPreview,
     CdkDropList,
+    FolderModalPagerComponent,
   ],
   templateUrl: './folder-modal.component.html',
   styleUrl: './folder-modal.component.scss',
   animations: [translateFolder],
 })
 export class FolderModalComponent implements OnInit, AfterViewInit, OnDestroy {
+  @HostListener('wheel', ['$event'])
+  onWheel(event: Event) {
+    event.preventDefault();
+  }
+
   @HostBinding('style.left.px') left: number;
 
   @HostBinding('style.top.px') top: number;
@@ -97,6 +106,11 @@ export class FolderModalComponent implements OnInit, AfterViewInit, OnDestroy {
   protected desktopMode$ = this.desktopConfigService.desktopMode$;
 
   protected isFolderNameEdit$ = new BehaviorSubject<boolean>(false);
+
+  protected wrapperHeight = computed(
+    () =>
+      Math.ceil(this.context.icon().data.icons.length / 16) * this.height + 32,
+  );
 
   protected parsedIcons: any = signal({
     ...this.context.icon(),
@@ -205,7 +219,8 @@ export class FolderModalComponent implements OnInit, AfterViewInit, OnDestroy {
         this.left +
         this.width -
         (this.context.desktopIndex + 1) * 1920 +
-        16
+        16 +
+        48
       );
 
     if (this.top < 0) translate.Y = this.top * -1 + 16;

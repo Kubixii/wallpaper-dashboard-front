@@ -1,0 +1,7 @@
+<div class="arrow-up" (click)="slideUp()"><img [src]="IMAGES.ARROW_UP" /></div>
+@for (dot of pages(); track $index) {
+  <div class="dot" [ngClass]="{ 'dot--active': currentPage === $index }"></div>
+}
+<div class="arrow-down" (click)="slideDown()">
+  <img [src]="IMAGES.ARROW_DOWN" />
+</div>

@@ -1,0 +1,13 @@
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0;
+
+  input {
+    padding: 8px 12px;
+    background-color: #f0f8ff;
+    border: solid #c1c6ca 1px;
+    border-radius: 5px;
+  }
+}

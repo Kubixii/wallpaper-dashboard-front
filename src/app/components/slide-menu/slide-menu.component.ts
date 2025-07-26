@@ -1,4 +1,4 @@
-import { Component, computed, HostListener, inject } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 import { DesktopMode } from '../../common/interfaces/desktop.schema';
 
 import { AvailableItemsComponent } from './available-items/available-items.component';
@@ -8,10 +8,13 @@ import { ModalService } from '../../common/services/modal.service';
 import { SlideMenuConfigService } from './slide-menu-config.service';
 import { appComponents } from '../../app.config';
 import { SlideMenuService } from '../../common/services/api/slide-menu.service';
+import { IMAGES } from '../../common/constants/images';
+import { ButtonDirective } from '../../common/directives/button/button.directive';
+import { AddIconModalComponent } from './add-icon-modal/add-icon-modal.component';
 
 @Component({
   selector: 'wd-slide-menu',
-  imports: [...appComponents, AvailableItemsComponent],
+  imports: [...appComponents, AvailableItemsComponent, ButtonDirective],
   templateUrl: './slide-menu.component.html',
   styleUrl: './slide-menu.component.scss',
 })
@@ -28,22 +31,19 @@ export class SlideMenuComponent {
     this.slideMenuConfigService.menuOpened.set(false);
   }
 
-  private desktopConfigService = inject(DesktopConfigService);
-
   private slideMenuService = inject(SlideMenuService);
 
   private slideMenuConfigService = inject(SlideMenuConfigService);
 
   private modalService = inject(ModalService);
 
+  protected desktopConfigService = inject(DesktopConfigService);
+
   protected readonly DesktopMode = DesktopMode;
 
-  protected desktopMode$ = this.desktopConfigService.desktopMode$;
+  protected readonly IMAGES = IMAGES;
 
-  protected hasConfig = computed(() => {
-    const dummy = this.desktopConfigService.iconGrid[0]().index + 10;
-    return this.desktopConfigService.iconGrid.length;
-  });
+  protected desktopMode$ = this.desktopConfigService.desktopMode$;
 
   triggerEditMode(): void {
     this.desktopConfigService.changeDesktopMode(DesktopMode.EDIT);
@@ -86,5 +86,9 @@ export class SlideMenuComponent {
       .then(() => {
         this.desktopConfigService.requestDesktop.next();
       });
+  }
+
+  openAddFileModal(): void {
+    this.modalService.open({ content: AddIconModalComponent });
   }
 }
